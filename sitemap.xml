@@ -7,13 +7,13 @@
     <!-- Main page (profile and the way to each section): Korean at / (the original), English at /en/. -->
     <url>
         <loc>https://hughqlee.com/</loc>
-        <lastmod>2026-11-12</lastmod>
+        <lastmod>2026-12-09</lastmod>
         <changefreq>monthly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>https://hughqlee.com/en/</loc>
-        <lastmod>2026-11-12</lastmod>
+        <lastmod>2026-12-09</lastmod>
         <changefreq>monthly</changefreq>
         <priority>1.0</priority>
     </url>
@@ -53,14 +53,38 @@
          and update lastmod when it changes. -->
     <url>
         <loc>https://hughqlee.com/maker/</loc>
-        <lastmod>2026-11-12</lastmod>
+        <lastmod>2026-12-09</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://hughqlee.com/maker/en/</loc>
-        <lastmod>2026-11-12</lastmod>
+        <lastmod>2026-12-09</lastmod>
         <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/maker/approval-stamp-mcp/</loc>
+        <lastmod>2026-12-09</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/maker/en/approval-stamp-mcp/</loc>
+        <lastmod>2026-12-09</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/maker/image-annotate-mcp/</loc>
+        <lastmod>2026-12-09</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/maker/en/image-annotate-mcp/</loc>
+        <lastmod>2026-12-09</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>

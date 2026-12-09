@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Annotate: an MCP app for marking up screenshots | Hugh Q Lee</title>
+    <meta name="description" content="An MCP app for AI chat apps (Claude, ChatGPT) that highlights, boxes, checks, mosaics or redacts parts of a screenshot. Drag by hand, or ask the agent in words.">
+    <meta name="author" content="Hugh Q Lee">
+    <meta name="keywords" content="MCP app, MCP Apps, MCP server, image annotation, screenshot markup, mosaic, redact, Claude connector, ChatGPT app">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://hughqlee.com/maker/en/image-annotate-mcp/">
+    <!-- Translated from /maker/image-annotate-mcp/ (the Korean original): keep it in step. Both versions point to each other.
+         The screenshots live in the Korean page's folder; only og.jpg is here. Source: https://github.com/hughqlee/image-annotate-mcp -->
+    <link rel="alternate" hreflang="ko" href="https://hughqlee.com/maker/image-annotate-mcp/">
+    <link rel="alternate" hreflang="en" href="https://hughqlee.com/maker/en/image-annotate-mcp/">
+    <link rel="alternate" hreflang="x-default" href="https://hughqlee.com/maker/en/image-annotate-mcp/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Hugh Q Lee">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ko_KR">
+    <meta property="og:title" content="Image Annotate: an MCP app for marking up screenshots">
+    <meta property="og:description" content="Highlight, box, check, mosaic or redact parts of a screenshot inside an AI chat app, by hand or by asking the agent.">
+    <meta property="og:url" content="https://hughqlee.com/maker/en/image-annotate-mcp/">
+    <meta property="og:image" content="https://hughqlee.com/maker/en/image-annotate-mcp/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A checkout screenshot with a red box on the error message, a yellow highlight on the total and a green check by the button, with the title ‘Image Annotate: an MCP app for marking up screenshots’">
+    <meta property="article:published_time" content="2026-12-09">
+    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:author" content="https://hughqlee.com/en/">
+    <meta property="article:section" content="Maker">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Image Annotate: an MCP app for marking up screenshots">
+    <meta name="twitter:description" content="Highlight, box, check, mosaic or redact parts of a screenshot inside an AI chat app, by hand or by asking the agent.">
+    <meta name="twitter:image" content="https://hughqlee.com/maker/en/image-annotate-mcp/og.jpg">
+    <meta name="twitter:image:alt" content="A checkout screenshot with a red box on the error message, a yellow highlight on the total and a green check by the button, with the title ‘Image Annotate: an MCP app for marking up screenshots’">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "@id": "https://hughqlee.com/maker/en/image-annotate-mcp/#article",
+          "translationOfWork": { "@id": "https://hughqlee.com/maker/image-annotate-mcp/#article" },
+          "headline": "Image Annotate: an MCP app for marking up screenshots",
+          "description": "An MCP app for AI chat apps (Claude, ChatGPT) that highlights, boxes, checks, mosaics or redacts parts of a screenshot. Drag by hand, or ask the agent in words.",
+          "inLanguage": "en",
+          "datePublished": "2026-12-09",
+          "dateModified": "2026-12-09",
+          "url": "https://hughqlee.com/maker/en/image-annotate-mcp/",
+          "mainEntityOfPage": "https://hughqlee.com/maker/en/image-annotate-mcp/",
+          "image": { "@type": "ImageObject", "url": "https://hughqlee.com/maker/en/image-annotate-mcp/og.jpg", "width": 1200, "height": 630 },
+          "author": { "@id": "https://hughqlee.com/#person" },
+          "publisher": { "@id": "https://hughqlee.com/#person" },
+          "isPartOf": { "@id": "https://hughqlee.com/maker/en/#collection" },
+          "about": { "@id": "https://hughqlee.com/maker/en/image-annotate-mcp/#app" },
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://hughqlee.com/maker/en/image-annotate-mcp/#app",
+          "name": "Image Annotate (image-annotate-mcp)",
+          "description": "An MCP app that highlights, boxes, checks, mosaics or redacts parts of a screenshot, by hand or by asking the agent.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "AI chat apps that support MCP Apps",
+          "softwareVersion": "1.0.1",
+          "url": "https://hughqlee.com/mcp/annotate/",
+          "sameAs": ["https://github.com/hughqlee/image-annotate-mcp"],
+          "image": "https://hughqlee.com/maker/image-annotate-mcp/shot.webp",
+          "creator": { "@id": "https://hughqlee.com/#person" },
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://hughqlee.com/#person",
+          "name": "Hugh Q Lee",
+          "url": "https://hughqlee.com/",
+          "jobTitle": "Vision AI Product Engineer",
+          "sameAs": [
+            "https://github.com/hughqlee",
+            "https://www.linkedin.com/in/hughqlee/",
+            "https://x.com/hughqlee/"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Hugh Q Lee", "item": "https://hughqlee.com/en/" },
+            { "@type": "ListItem", "position": 2, "name": "Maker", "item": "https://hughqlee.com/maker/en/" },
+            { "@type": "ListItem", "position": 3, "name": "Image Annotate: an MCP app for marking up screenshots", "item": "https://hughqlee.com/maker/en/image-annotate-mcp/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#050607" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+    <script>
+        // Same rule as the home page: follow a saved theme if there is one, otherwise the system setting. Decided before the first paint.
+        (function () {
+            var stored = null;
+            try {
+                stored = localStorage.getItem("theme");
+            } catch (error) {
+                stored = null;
+            }
+            var theme = stored === "light" || stored === "dark"
+                ? stored
+                : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <style>
+        :root {
+            --bg: #050607;
+            --panel: #090d10;
+            --panel-soft: #0d1216;
+            --line: #202a33;
+            --line-strong: #3a5666;
+            --text: #e7edf2;
+            --muted: #8b9aa6;
+            --faint: #7b8b96;
+            --accent: #69d2ff;
+            --accent-green: #9ce37d;
+            --accent-warn: #f0c674;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --sans: Inter, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+            --radius: 8px;
+            --measure: 720px;
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --panel-soft: #f1f5f8;
+            --line: #d6e0e8;
+            --line-strong: #8fa9bd;
+            --text: #18212a;
+            --muted: #53616d;
+            --faint: #5f6d78;
+            --accent: #0969a8;
+            --accent-green: #25723f;
+            --accent-warn: #966a10;
+            color-scheme: light;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 17px;
+            line-height: 1.7;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+
+        a { color: var(--accent); text-underline-offset: 3px; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+        p { margin: 0 0 12px; }
+
+        .skip {
+            position: absolute;
+            left: 16px;
+            top: -48px;
+            z-index: 10;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+        }
+        .skip:focus { top: 12px; }
+
+        .wrap { width: min(var(--measure), 100% - 32px); margin-inline: auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 0;
+            font-family: var(--mono);
+            font-size: 14px;
+        }
+        .crumbs { color: var(--faint); }
+        .crumbs a { color: var(--muted); text-decoration: none; }
+        .crumbs a:hover { color: var(--accent); }
+        .theme-toggle {
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            cursor: pointer;
+        }
+        .theme-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+        .topbar-tools { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+        .topbar-tools > * { white-space: nowrap; }
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .lang-switch:hover { border-color: var(--line-strong); color: var(--text); }
+
+        .hero { padding: 40px 0 32px; border-bottom: 1px solid var(--line); }
+        .eyebrow {
+            margin: 0 0 12px;
+            color: var(--accent);
+            font-family: var(--mono);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+        }
+        h1 { margin: 0 0 20px; font-size: clamp(28px, 6vw, 44px); line-height: 1.3; letter-spacing: -0.02em; }
+        .answer { margin: 0; padding-left: 14px; border-left: 3px solid var(--accent); font-size: 19px; }
+
+        section { padding: 32px 0; }
+        h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.4; }
+        .hint { margin: 0 0 16px; color: var(--muted); }
+
+        figure { margin: 0; }
+        .shot { margin: 24px 0 0; }
+        section > .shot:first-of-type { margin-top: 16px; }
+        .shot img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-soft);
+        }
+        figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+        .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 20px 0 0; }
+        .specs div { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+        .specs dt { color: var(--faint); font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+        .specs dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+
+        .plain { margin: 0; padding-left: 1.2em; }
+        .plain li { margin: 6px 0; }
+        .table-wrap + .plain, .plain + .shot, .shot + .limits, .table-wrap + .hint { margin-top: 16px; }
+        .limits { color: var(--muted); }
+
+        code {
+            padding: 1px 5px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--panel-soft);
+            font-family: var(--mono);
+            font-size: 0.86em;
+        }
+        .cmd {
+            margin: 0 0 16px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            font-family: var(--mono);
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+        table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        thead th { background: var(--panel-soft); color: var(--faint); font-family: var(--mono); font-size: 12px; font-weight: 600; white-space: nowrap; }
+        tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+        tbody th { font-weight: 600; white-space: nowrap; }
+        td code { word-break: break-all; }
+
+        .note {
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-soft);
+        }
+        .note p { margin: 6px 0; }
+        .note strong { margin-right: 8px; color: var(--accent-warn); font-family: var(--mono); font-size: 13px; }
+        .note .fact strong { color: var(--accent-green); }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .btn.ghost { background: transparent; color: var(--accent); }
+        .download .hint { margin: 12px 0 0; }
+
+        footer {
+            padding: 24px 0 48px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 14px;
+        }
+
+        @media (max-width: 560px) {
+            th, td { padding: 8px 10px; }
+            /* Rows stack on a phone: the name on its own line, what it does below it. */
+            thead { display: none; }
+            tbody tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+            tbody tr:last-child { border-bottom: 0; }
+            tbody th, tbody td { display: block; padding: 0; border-bottom: 0; }
+            tbody th { margin-bottom: 2px; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="wrap topbar">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/en/">hughqlee.com</a> / <a href="/maker/en/">maker</a>
+        </nav>
+        <div class="topbar-tools">
+            <a class="lang-switch" href="/maker/image-annotate-mcp/" hreflang="ko" lang="ko">한국어</a>
+            <button id="theme-toggle" class="theme-toggle" type="button">light</button>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section class="hero">
+            <p class="eyebrow">MAKER · MCP APP · v1.0.1</p>
+            <h1>Image Annotate: an MCP app for marking up screenshots</h1>
+            <p class="answer">An app that highlights, boxes, checks, mosaics or redacts parts of a screenshot inside an AI chat app (Claude, ChatGPT). Drag by hand, or ask the agent in words, such as "mosaic the email address."</p>
+            <figure class="shot">
+                <img src="/maker/image-annotate-mcp/shot.webp" width="1600" height="813" alt="The Image Annotate app. Along the top are Open image, Highlight, Box, Check, Mosaic, Redact, Colour, Undo and Export. Below, a checkout screenshot carries marks: a red box on the payment error, a yellow highlight on the total and a green check by the pay button. The status line says the marks were applied by Claude." fetchpriority="high" decoding="async">
+                <figcaption>Marks drawn by the agent: a box on the error message, a highlight on the total, a check by the button.</figcaption>
+            </figure>
+            <dl class="specs">
+                <div><dt>Tools</dt><dd>open_annotator · apply_marks</dd></div>
+                <div><dt>Marks</dt><dd>5 kinds</dd></div>
+                <div><dt>Account</dt><dd>None needed</dd></div>
+                <div><dt>Export</dt><dd>PNG</dd></div>
+            </dl>
+        </section>
+
+        <section aria-labelledby="marks-title">
+            <h2 id="marks-title">Five kinds of marks</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Mark</th><th scope="col">What it does</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Highlight</th><td>Fills with a translucent colour.</td></tr>
+                        <tr><th scope="row">Box</th><td>Draws an outline only.</td></tr>
+                        <tr><th scope="row">Check</th><td>Draws a check mark.</td></tr>
+                        <tr><th scope="row">Mosaic</th><td>Pixelates the area, at a strength from 1 to 5. It can be partly reversed.</td></tr>
+                        <tr><th scope="row">Redact</th><td>Covers the area with a solid box, black by default.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">For sensitive information such as passwords or card numbers, use Redact rather than Mosaic.</p>
+        </section>
+
+        <section aria-labelledby="use-title">
+            <h2 id="use-title">How to use it</h2>
+            <ol class="plain">
+                <li>Ask in the chat: "Open the image annotator."</li>
+                <li>In the app, paste a screenshot (Ctrl+V / ⌘V), drop it, or pick a file.</li>
+                <li>Choose a tool and a colour (for Mosaic, a strength) and drag over the area. The selection is previewed while you drag.</li>
+                <li>Or tell the agent, for example "put a red box around the error message." The agent sends rectangles in image pixels with <code>apply_marks</code>, and the app draws them there.</li>
+                <li>Export saves a PNG. Undo removes the last mark.</li>
+            </ol>
+            <figure class="shot">
+                <img src="/maker/image-annotate-mcp/drag.webp" width="1600" height="813" alt="Dragging over the total line with the Highlight tool. Everything outside the selection is dimmed, the selection has a dashed yellow outline, and a label beside it reads Highlight 337×51." loading="lazy" decoding="async">
+                <figcaption>Dragging by hand. The rest of the image dims and the size shows in pixels.</figcaption>
+            </figure>
+        </section>
+
+        <section aria-labelledby="install-title">
+            <h2 id="install-title">Add it</h2>
+            <p class="hint">No account or sign-in. Add one server address to your chat app.</p>
+            <pre class="cmd">https://hughqlee.com/mcp/annotate</pre>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">App</th><th scope="col">How to add it</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Claude</th><td>Settings → Connectors → Add custom connector. Name it <code>Image Annotate</code> with the address above, then turn it on in a chat under + → Connectors. Works on web, desktop and mobile.</td></tr>
+                        <tr><th scope="row">ChatGPT</th><td>Settings → Apps → Advanced settings: turn on Developer mode, then create an app with the address above and authentication None.</td></tr>
+                        <tr><th scope="row">Claude Code</th><td><code>claude mcp add --transport http image-annotate https://hughqlee.com/mcp/annotate</code></td></tr>
+                        <tr><th scope="row">Other MCP clients</th><td>Add it as a remote (Streamable HTTP) MCP server. The app's screen shows only in clients that support <a href="https://github.com/modelcontextprotocol/ext-apps">MCP Apps</a>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section aria-labelledby="privacy-title">
+            <h2 id="privacy-title">Privacy</h2>
+            <ul class="plain">
+                <li>Images are not uploaded to this server.</li>
+                <li>So that the agent can mark them, the app shares the image you load with the chat app's AI model. That copy follows the chat app provider's policy. Do not load an image here that the agent should not see.</li>
+                <li>The agent's marks pass through the server only as numbers (position, kind, colour) and are not stored. The server has no database. The full policy is in the <a href="https://hughqlee.com/mcp/annotate/privacy">privacy policy</a>.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="trust-title">
+            <h2 id="trust-title">What has been checked</h2>
+            <div class="note">
+                <p class="fact"><strong>Checked</strong>The repository's automated tests pass (2026-12-09). The server checks confirm that invalid colour values and oversized requests are refused, and that a flood of requests gets 429. The 34 browser checks run the app in a test host built to the MCP Apps spec: loading an image by file, paste and drop, drawing the agent's marks and redactions, PNG export, the drag preview, mosaic strength, and switching language and theme. The connection and the tool list were also checked at the deployed address (https://hughqlee.com/mcp/annotate) (2026-12-09).</p>
+                <p><strong>Outside the tests</strong>Behavior inside the real Claude and ChatGPT apps is not part of the automated tests.</p>
+            </div>
+        </section>
+
+        <section class="download" aria-labelledby="links-title">
+            <h2 id="links-title">Links</h2>
+            <div class="actions">
+                <a class="btn" href="https://github.com/hughqlee/image-annotate-mcp">Source · GitHub</a>
+                <a class="btn ghost" href="https://hughqlee.com/mcp/annotate/">Guide page</a>
+            </div>
+            <p class="hint">Report bugs or ask questions in <a href="https://github.com/hughqlee/image-annotate-mcp/issues">GitHub Issues</a>. Chat app names are given to show where it works; it is not affiliated with their makers.</p>
+        </section>
+    </main>
+
+    <footer class="wrap">
+        Last updated <time datetime="2026-12-09">2026-12-09</time> · <a href="/en/">Hugh Q Lee</a> · Translated from the <a href="/maker/image-annotate-mcp/" hreflang="ko">Korean original</a>
+    </footer>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var toggle = document.getElementById("theme-toggle");
+            function render() {
+                var dark = root.dataset.theme !== "light";
+                toggle.textContent = dark ? "light" : "dark";
+                toggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+            }
+            toggle.addEventListener("click", function () {
+                var next = root.dataset.theme === "light" ? "dark" : "light";
+                root.dataset.theme = next;
+                try {
+                    localStorage.setItem("theme", next);
+                } catch (error) {
+                    // If it cannot be saved, the switch still holds for this visit.
+                }
+                render();
+            });
+            render();
+        })();
+    </script>
+</body>
+</html>

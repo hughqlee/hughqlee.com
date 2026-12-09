@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이미지 주석, 스크린샷에 표시하는 MCP 앱 | Hugh Q Lee</title>
+    <meta name="description" content="AI 채팅 앱(Claude, ChatGPT) 안에서 스크린샷에 하이라이트, 네모, 체크, 모자이크, 가리기를 하는 MCP 앱. 손으로 드래그해도 되고, 에이전트에게 말로 시켜도 된다.">
+    <meta name="author" content="Hugh Q Lee">
+    <meta name="keywords" content="MCP 앱, MCP Apps, MCP 서버, 이미지 주석, 스크린샷 표시, 모자이크, 개인정보 가리기, Claude 커넥터, ChatGPT 앱">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://hughqlee.com/maker/image-annotate-mcp/">
+    <!-- 영문판(/maker/en/image-annotate-mcp/)은 이 페이지를 옮긴 것이다. 고치면 함께 고친다. 두 판이 서로를 가리킨다.
+         원본: https://github.com/hughqlee/image-annotate-mcp (README.ko.md, lib/server.js, test/). 이미지는 그 저장소의 docs/listing/ 스크린샷이다. -->
+    <link rel="alternate" hreflang="ko" href="https://hughqlee.com/maker/image-annotate-mcp/">
+    <link rel="alternate" hreflang="en" href="https://hughqlee.com/maker/en/image-annotate-mcp/">
+    <link rel="alternate" hreflang="x-default" href="https://hughqlee.com/maker/en/image-annotate-mcp/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Hugh Q Lee">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:title" content="이미지 주석, 스크린샷에 표시하는 MCP 앱">
+    <meta property="og:description" content="AI 채팅 앱 안에서 스크린샷에 하이라이트, 네모, 체크, 모자이크, 가리기를 손으로 하거나 에이전트에게 시킨다.">
+    <meta property="og:url" content="https://hughqlee.com/maker/image-annotate-mcp/">
+    <meta property="og:image" content="https://hughqlee.com/maker/image-annotate-mcp/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="결제 화면 스크린샷의 오류 메시지에 빨간 네모, 합계에 노란 하이라이트, 버튼 옆에 초록 체크가 그려진 앱 화면과 ‘이미지 주석, 스크린샷에 표시하는 MCP 앱’이라는 제목">
+    <meta property="article:published_time" content="2026-12-09">
+    <meta property="article:modified_time" content="2026-12-09">
+    <meta property="article:author" content="https://hughqlee.com/">
+    <meta property="article:section" content="Maker">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="이미지 주석, 스크린샷에 표시하는 MCP 앱">
+    <meta name="twitter:description" content="AI 채팅 앱 안에서 스크린샷에 하이라이트, 네모, 체크, 모자이크, 가리기를 손으로 하거나 에이전트에게 시킨다.">
+    <meta name="twitter:image" content="https://hughqlee.com/maker/image-annotate-mcp/og.jpg">
+    <meta name="twitter:image:alt" content="결제 화면 스크린샷의 오류 메시지에 빨간 네모, 합계에 노란 하이라이트, 버튼 옆에 초록 체크가 그려진 앱 화면과 ‘이미지 주석, 스크린샷에 표시하는 MCP 앱’이라는 제목">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "@id": "https://hughqlee.com/maker/image-annotate-mcp/#article",
+          "workTranslation": { "@id": "https://hughqlee.com/maker/en/image-annotate-mcp/#article" },
+          "headline": "이미지 주석, 스크린샷에 표시하는 MCP 앱",
+          "description": "AI 채팅 앱(Claude, ChatGPT) 안에서 스크린샷에 하이라이트, 네모, 체크, 모자이크, 가리기를 하는 MCP 앱. 손으로 드래그해도 되고, 에이전트에게 말로 시켜도 된다.",
+          "inLanguage": "ko",
+          "datePublished": "2026-12-09",
+          "dateModified": "2026-12-09",
+          "url": "https://hughqlee.com/maker/image-annotate-mcp/",
+          "mainEntityOfPage": "https://hughqlee.com/maker/image-annotate-mcp/",
+          "image": { "@type": "ImageObject", "url": "https://hughqlee.com/maker/image-annotate-mcp/og.jpg", "width": 1200, "height": 630 },
+          "author": { "@id": "https://hughqlee.com/#person" },
+          "publisher": { "@id": "https://hughqlee.com/#person" },
+          "isPartOf": { "@id": "https://hughqlee.com/maker/#collection" },
+          "about": { "@id": "https://hughqlee.com/maker/image-annotate-mcp/#app" },
+          "isAccessibleForFree": true
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://hughqlee.com/maker/image-annotate-mcp/#app",
+          "name": "이미지 주석 (image-annotate-mcp)",
+          "alternateName": "Image Annotate",
+          "description": "스크린샷의 일부에 하이라이트, 네모, 체크, 모자이크, 가리기를 손으로 하거나 에이전트에게 시키는 MCP 앱.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "MCP Apps를 지원하는 AI 채팅 앱",
+          "softwareVersion": "1.0.1",
+          "url": "https://hughqlee.com/mcp/annotate/",
+          "sameAs": ["https://github.com/hughqlee/image-annotate-mcp"],
+          "image": "https://hughqlee.com/maker/image-annotate-mcp/shot.webp",
+          "creator": { "@id": "https://hughqlee.com/#person" },
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://hughqlee.com/#person",
+          "name": "Hugh Q Lee",
+          "url": "https://hughqlee.com/",
+          "jobTitle": "Vision AI Product Engineer",
+          "sameAs": [
+            "https://github.com/hughqlee",
+            "https://www.linkedin.com/in/hughqlee/",
+            "https://x.com/hughqlee/"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Hugh Q Lee", "item": "https://hughqlee.com/" },
+            { "@type": "ListItem", "position": 2, "name": "Maker", "item": "https://hughqlee.com/maker/" },
+            { "@type": "ListItem", "position": 3, "name": "이미지 주석, 스크린샷에 표시하는 MCP 앱", "item": "https://hughqlee.com/maker/image-annotate-mcp/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#050607" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+    <script>
+        // 홈페이지와 같은 규칙: 저장된 테마가 있으면 따르고, 없으면 시스템 설정을 따른다. 첫 화면을 그리기 전에 정한다.
+        (function () {
+            var stored = null;
+            try {
+                stored = localStorage.getItem("theme");
+            } catch (error) {
+                stored = null;
+            }
+            var theme = stored === "light" || stored === "dark"
+                ? stored
+                : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <style>
+        :root {
+            --bg: #050607;
+            --panel: #090d10;
+            --panel-soft: #0d1216;
+            --line: #202a33;
+            --line-strong: #3a5666;
+            --text: #e7edf2;
+            --muted: #8b9aa6;
+            --faint: #7b8b96;
+            --accent: #69d2ff;
+            --accent-green: #9ce37d;
+            --accent-warn: #f0c674;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --sans: Inter, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+            --radius: 8px;
+            --measure: 720px;
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --panel-soft: #f1f5f8;
+            --line: #d6e0e8;
+            --line-strong: #8fa9bd;
+            --text: #18212a;
+            --muted: #53616d;
+            --faint: #5f6d78;
+            --accent: #0969a8;
+            --accent-green: #25723f;
+            --accent-warn: #966a10;
+            color-scheme: light;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 17px;
+            line-height: 1.7;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+
+        a { color: var(--accent); text-underline-offset: 3px; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+        p { margin: 0 0 12px; }
+
+        .skip {
+            position: absolute;
+            left: 16px;
+            top: -48px;
+            z-index: 10;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+        }
+        .skip:focus { top: 12px; }
+
+        .wrap { width: min(var(--measure), 100% - 32px); margin-inline: auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 0;
+            font-family: var(--mono);
+            font-size: 14px;
+        }
+        .crumbs { color: var(--faint); }
+        .crumbs a { color: var(--muted); text-decoration: none; }
+        .crumbs a:hover { color: var(--accent); }
+        .theme-toggle {
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            cursor: pointer;
+        }
+        .theme-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+        .topbar-tools { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+        .topbar-tools > * { white-space: nowrap; }
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .lang-switch:hover { border-color: var(--line-strong); color: var(--text); }
+
+        .hero { padding: 40px 0 32px; border-bottom: 1px solid var(--line); }
+        .eyebrow {
+            margin: 0 0 12px;
+            color: var(--accent);
+            font-family: var(--mono);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+        }
+        h1 { margin: 0 0 20px; font-size: clamp(28px, 6vw, 44px); line-height: 1.3; letter-spacing: -0.02em; }
+        .answer { margin: 0; padding-left: 14px; border-left: 3px solid var(--accent); font-size: 19px; }
+
+        section { padding: 32px 0; }
+        h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.4; }
+        .hint { margin: 0 0 16px; color: var(--muted); }
+
+        figure { margin: 0; }
+        .shot { margin: 24px 0 0; }
+        section > .shot:first-of-type { margin-top: 16px; }
+        .shot img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-soft);
+        }
+        figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+        .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 20px 0 0; }
+        .specs div { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+        .specs dt { color: var(--faint); font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+        .specs dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+
+        .plain { margin: 0; padding-left: 1.2em; }
+        .plain li { margin: 6px 0; }
+        .table-wrap + .plain, .plain + .shot, .shot + .limits, .table-wrap + .hint { margin-top: 16px; }
+        .limits { color: var(--muted); }
+
+        code {
+            padding: 1px 5px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--panel-soft);
+            font-family: var(--mono);
+            font-size: 0.86em;
+        }
+        .cmd {
+            margin: 0 0 16px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            font-family: var(--mono);
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+        table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        thead th { background: var(--panel-soft); color: var(--faint); font-family: var(--mono); font-size: 12px; font-weight: 600; white-space: nowrap; }
+        tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+        tbody th { font-weight: 600; white-space: nowrap; }
+        td code { word-break: break-all; }
+
+        .note {
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-soft);
+        }
+        .note p { margin: 6px 0; }
+        .note strong { margin-right: 8px; color: var(--accent-warn); font-family: var(--mono); font-size: 13px; }
+        .note .fact strong { color: var(--accent-green); }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            background: var(--accent);
+            color: var(--bg);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .btn.ghost { background: transparent; color: var(--accent); }
+        .download .hint { margin: 12px 0 0; }
+
+        footer {
+            padding: 24px 0 48px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 14px;
+        }
+
+        @media (max-width: 560px) {
+            th, td { padding: 8px 10px; }
+            /* Rows stack on a phone: the name on its own line, what it does below it. */
+            thead { display: none; }
+            tbody tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+            tbody tr:last-child { border-bottom: 0; }
+            tbody th, tbody td { display: block; padding: 0; border-bottom: 0; }
+            tbody th { margin-bottom: 2px; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+
+    <header class="wrap topbar">
+        <nav class="crumbs" aria-label="위치">
+            <a href="/">hughqlee.com</a> / <a href="/maker/">maker</a>
+        </nav>
+        <div class="topbar-tools">
+            <a class="lang-switch" href="/maker/en/image-annotate-mcp/" hreflang="en" lang="en">English</a>
+            <button id="theme-toggle" class="theme-toggle" type="button">light</button>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section class="hero">
+            <p class="eyebrow">MAKER · MCP 앱 · v1.0.1</p>
+            <h1>이미지 주석, 스크린샷에 표시하는 MCP 앱</h1>
+            <p class="answer">AI 채팅 앱(Claude, ChatGPT) 안에서 스크린샷에 하이라이트, 네모, 체크, 모자이크, 가리기를 하는 앱이다. 손으로 드래그해도 되고, "이메일 주소 모자이크해 줘"처럼 에이전트에게 말로 시켜도 된다.</p>
+            <figure class="shot">
+                <img src="/maker/image-annotate-mcp/shot.webp" width="1600" height="813" alt="이미지 주석 앱 화면. 위에 이미지 열기, 하이라이트, 네모, 체크, 모자이크, 가리기, 색상, 되돌리기, 내보내기 버튼이 있고, 아래 결제 화면 스크린샷에 표시가 그려져 있다. 결제 실패 메시지에는 빨간 네모, 합계에는 노란 하이라이트, 결제 버튼 옆에는 초록 체크가 있다. 상태 줄에는 Claude가 표시를 그렸다고 나온다." fetchpriority="high" decoding="async">
+                <figcaption>에이전트가 그린 표시. 오류 메시지에 네모, 합계에 하이라이트, 버튼 옆에 체크를 그렸다.</figcaption>
+            </figure>
+            <dl class="specs">
+                <div><dt>도구</dt><dd>open_annotator · apply_marks</dd></div>
+                <div><dt>표시</dt><dd>5종</dd></div>
+                <div><dt>계정</dt><dd>필요 없음</dd></div>
+                <div><dt>내보내기</dt><dd>PNG</dd></div>
+            </dl>
+        </section>
+
+        <section aria-labelledby="marks-title">
+            <h2 id="marks-title">표시 다섯 가지</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">표시</th><th scope="col">하는 일</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">하이라이트</th><td>반투명한 색으로 칠한다.</td></tr>
+                        <tr><th scope="row">네모</th><td>테두리만 그린다.</td></tr>
+                        <tr><th scope="row">체크</th><td>체크 표시를 그린다.</td></tr>
+                        <tr><th scope="row">모자이크</th><td>픽셀을 굵게 뭉갠다. 강도는 1에서 5까지. 일부 복원될 수 있다.</td></tr>
+                        <tr><th scope="row">가리기</th><td>불투명한 상자로 덮는다. 기본은 검정이다.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">비밀번호, 카드 번호 같은 민감한 정보는 모자이크 대신 가리기를 쓴다.</p>
+        </section>
+
+        <section aria-labelledby="use-title">
+            <h2 id="use-title">쓰는 법</h2>
+            <ol class="plain">
+                <li>채팅에서 "이미지 주석 앱 열어 줘"라고 한다.</li>
+                <li>앱 안에서 스크린샷을 붙여넣거나(Ctrl+V / ⌘V), 끌어다 놓거나, 파일을 고른다.</li>
+                <li>도구와 색상(모자이크는 강도)을 고르고 영역을 드래그한다. 드래그하는 동안 고른 영역이 미리 보인다.</li>
+                <li>또는 에이전트에게 "오류 메시지에 빨간 네모 쳐 줘"처럼 말한다. 에이전트는 <code>apply_marks</code>로 이미지 픽셀 좌표의 사각형을 보내고, 앱이 그 자리에 그린다.</li>
+                <li>내보내기로 PNG를 저장한다. 되돌리기는 마지막 표시를 취소한다.</li>
+            </ol>
+            <figure class="shot">
+                <img src="/maker/image-annotate-mcp/drag.webp" width="1600" height="813" alt="하이라이트 도구로 합계 줄을 드래그하는 화면. 고른 영역 밖은 어둡게 눌리고, 영역은 노란 점선 테두리로 보이며 옆에 Highlight 337×51이라는 크기가 뜬다." loading="lazy" decoding="async">
+                <figcaption>손으로 드래그할 때. 영역 밖이 어두워지고 크기가 픽셀로 뜬다.</figcaption>
+            </figure>
+        </section>
+
+        <section aria-labelledby="install-title">
+            <h2 id="install-title">추가하기</h2>
+            <p class="hint">계정이나 로그인이 필요 없다. 서버 주소 하나를 채팅 앱에 추가한다.</p>
+            <pre class="cmd">https://hughqlee.com/mcp/annotate</pre>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">앱</th><th scope="col">추가하는 법</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Claude</th><td>설정 → 커넥터 → 사용자 지정 커넥터 추가. 이름은 <code>이미지 주석</code>, URL은 위 주소. 대화의 + → 커넥터에서 켠다. 웹, 데스크톱, 모바일 모두 된다.</td></tr>
+                        <tr><th scope="row">ChatGPT</th><td>설정 → 앱 → 고급 설정에서 개발자 모드를 켜고, 위 주소로 앱을 만든다. 인증은 없음.</td></tr>
+                        <tr><th scope="row">Claude Code</th><td><code>claude mcp add --transport http image-annotate https://hughqlee.com/mcp/annotate</code></td></tr>
+                        <tr><th scope="row">그 밖의 MCP 클라이언트</th><td>원격(Streamable HTTP) MCP 서버로 추가한다. 앱 화면은 <a href="https://github.com/modelcontextprotocol/ext-apps">MCP Apps</a>를 지원하는 클라이언트에서만 보인다.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section aria-labelledby="privacy-title">
+            <h2 id="privacy-title">개인정보</h2>
+            <ul class="plain">
+                <li>이미지는 이 서버로 올라가지 않는다.</li>
+                <li>에이전트가 표시할 수 있도록, 앱은 불러온 이미지를 채팅 앱의 AI 모델과 공유한다. 그 사본은 채팅 앱 제공자의 방침을 따른다. 에이전트에게 보이면 안 되는 이미지는 이 앱에 넣지 않는다.</li>
+                <li>에이전트의 표시는 숫자(위치, 종류, 색상)로만 서버를 지나가고 저장되지 않는다. 서버에는 데이터베이스가 없다. 전체 방침은 <a href="https://hughqlee.com/mcp/annotate/privacy#ko">개인정보처리방침</a>에 있다.</li>
+            </ul>
+        </section>
+
+        <section aria-labelledby="trust-title">
+            <h2 id="trust-title">확인한 것</h2>
+            <div class="note">
+                <p class="fact"><strong>확인됨</strong>저장소의 자동 테스트가 통과했다(2026-12-09). 서버 검사는 잘못된 색상 값과 큰 요청을 거절하는지, 요청이 몰리면 429로 막는지 본다. 브라우저 검사 34개는 MCP Apps 규격의 테스트 호스트에서 앱을 띄워 파일·붙여넣기·끌어다 놓기로 이미지를 넣고, 에이전트의 표시와 가리기가 그려지는지, PNG 내보내기, 드래그 미리보기, 모자이크 강도, 언어와 테마 전환을 본다. 배포된 주소(https://hughqlee.com/mcp/annotate)에서도 연결과 도구 목록을 확인했다(2026-12-09).</p>
+                <p><strong>자동 테스트 밖</strong>실제 Claude와 ChatGPT 앱 안에서의 동작은 자동 테스트에 들어 있지 않다.</p>
+            </div>
+        </section>
+
+        <section class="download" aria-labelledby="links-title">
+            <h2 id="links-title">링크</h2>
+            <div class="actions">
+                <a class="btn" href="https://github.com/hughqlee/image-annotate-mcp">소스 · GitHub</a>
+                <a class="btn ghost" href="https://hughqlee.com/mcp/annotate/#ko">안내 페이지</a>
+            </div>
+            <p class="hint">버그 신고와 문의는 <a href="https://github.com/hughqlee/image-annotate-mcp/issues">GitHub Issues</a>에 남긴다. 채팅 앱 이름은 쓸 수 있는 곳을 알리기 위한 것이며 각 회사와는 관계없다.</p>
+        </section>
+    </main>
+
+    <footer class="wrap">
+        마지막 업데이트 <time datetime="2026-12-09">2026-12-09</time> · <a href="/">Hugh Q Lee</a>
+    </footer>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var toggle = document.getElementById("theme-toggle");
+            function render() {
+                var dark = root.dataset.theme !== "light";
+                toggle.textContent = dark ? "light" : "dark";
+                toggle.setAttribute("aria-label", dark ? "라이트 모드로 전환" : "다크 모드로 전환");
+            }
+            toggle.addEventListener("click", function () {
+                var next = root.dataset.theme === "light" ? "dark" : "light";
+                root.dataset.theme = next;
+                try {
+                    localStorage.setItem("theme", next);
+                } catch (error) {
+                    // 저장할 수 없어도 이번 방문에서는 전환된다.
+                }
+                render();
+            });
+            render();
+        })();
+    </script>
+</body>
+</html>

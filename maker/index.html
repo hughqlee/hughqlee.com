@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maker | Hugh Q Lee</title>
-    <meta name="description" content="Hugh Q Lee가 직접 손으로 만든 하드웨어와 DIY 작업 모음.">
+    <meta name="description" content="Hugh Q Lee가 직접 만든 하드웨어와 소프트웨어 도구 모음.">
     <meta name="author" content="Hugh Q Lee">
     <!-- 작업을 올릴 때마다 아래 목록(HTML)과 ItemList(mainEntity)에 같은 순서(새 작업이 위)로 추가하고, /maker/en/에도 같이 넣는다.
          썸네일은 작업 폴더의 thumb.webp(640×480, 4:3)이고, 두 판이 같은 파일을 쓴다. -->
@@ -18,7 +18,7 @@
     <meta property="og:locale" content="ko_KR">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:title" content="Maker | Hugh Q Lee">
-    <meta property="og:description" content="직접 손으로 만든 하드웨어와 DIY 작업 모음.">
+    <meta property="og:description" content="직접 만든 하드웨어와 소프트웨어 도구 모음.">
     <meta property="og:url" content="https://hughqlee.com/maker/">
     <meta property="og:image" content="https://hughqlee.com/images/og-cover-ko.jpg">
     <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
     <meta property="og:image:alt" content="아스키아트로 쓴 hughqlee, “본다는 것은 특별한 일입니다.”, projects·knowledge·books·maker 안내가 담긴 Hugh Q Lee의 터미널 스타일 홈 화면.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Maker | Hugh Q Lee">
-    <meta name="twitter:description" content="직접 손으로 만든 하드웨어와 DIY 작업 모음.">
+    <meta name="twitter:description" content="직접 만든 하드웨어와 소프트웨어 도구 모음.">
     <meta name="twitter:image" content="https://hughqlee.com/images/og-cover-ko.jpg">
     <script type="application/ld+json">
     {
@@ -38,7 +38,7 @@
           "workTranslation": { "@id": "https://hughqlee.com/maker/en/#collection" },
           "url": "https://hughqlee.com/maker/",
           "name": "Maker",
-          "description": "Hugh Q Lee가 직접 손으로 만든 하드웨어와 DIY 작업 모음.",
+          "description": "Hugh Q Lee가 직접 만든 하드웨어와 소프트웨어 도구 모음.",
           "inLanguage": "ko",
           "author": { "@id": "https://hughqlee.com/#person" },
           "mainEntity": {
@@ -47,6 +47,18 @@
               {
                 "@type": "ListItem",
                 "position": 1,
+                "url": "https://hughqlee.com/maker/approval-stamp-mcp/",
+                "name": "결재 도장, 내 손으로 찍는 MCP 앱"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "url": "https://hughqlee.com/maker/image-annotate-mcp/",
+                "name": "이미지 주석, 스크린샷에 표시하는 MCP 앱"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
                 "url": "https://hughqlee.com/maker/ms110p-pi-minirack/",
                 "name": "MS110P와 Raspberry Pi용 3D 출력 미니랙"
               }
@@ -265,10 +277,30 @@
         <section class="hero" aria-labelledby="page-title">
             <p class="eyebrow">MAKER</p>
             <h1 id="page-title">Maker</h1>
-            <p class="lead">직접 손으로 만든 하드웨어와 DIY 작업을 모으는 곳이다.</p>
+            <p class="lead">직접 만든 하드웨어와 소프트웨어 도구를 모으는 곳이다.</p>
         </section>
 
         <ol class="pages" aria-label="Maker 작업">
+            <li>
+                <article>
+                    <img class="thumb" src="/maker/approval-stamp-mcp/thumb.webp" width="640" height="480" alt="" decoding="async">
+                    <div>
+                        <p class="meta"><time datetime="2026-12-09">2026-12-09</time> · MCP 앱</p>
+                        <h2><a href="/maker/approval-stamp-mcp/">결재 도장, 내 손으로 찍는 MCP 앱</a></h2>
+                        <p>AI 채팅 앱 안에서 PDF나 이미지에 내 도장을 찍는다. 에이전트는 앱을 열기만 하고 도장은 찍을 수 없어서, 사람이 문서를 읽고 한 번씩 직접 찍는다.</p>
+                    </div>
+                </article>
+            </li>
+            <li>
+                <article>
+                    <img class="thumb" src="/maker/image-annotate-mcp/thumb.webp" width="640" height="480" alt="" decoding="async">
+                    <div>
+                        <p class="meta"><time datetime="2026-12-09">2026-12-09</time> · MCP 앱</p>
+                        <h2><a href="/maker/image-annotate-mcp/">이미지 주석, 스크린샷에 표시하는 MCP 앱</a></h2>
+                        <p>AI 채팅 앱 안에서 스크린샷에 하이라이트, 네모, 체크, 모자이크, 가리기를 한다. 손으로 드래그해도 되고 에이전트에게 말로 시켜도 된다.</p>
+                    </div>
+                </article>
+            </li>
             <li>
                 <article>
                     <img class="thumb" src="/maker/ms110p-pi-minirack/thumb.webp" width="640" height="480" alt="" decoding="async">
