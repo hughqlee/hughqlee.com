@@ -8,7 +8,9 @@ from the repository: the files GitHub Pages publishes (tracked by git, minus nam
   `text/markdown` (`Content-Type: text/markdown; charset=utf-8`, `Vary: Accept`);
 - adds `Link: <…/index.md>; rel="alternate"; type="text/markdown"` to HTML pages;
 - makes redirects to a page's canonical path permanent (`/maker` → `/maker/`, 301);
-- labels text files UTF-8.
+- labels text files UTF-8;
+- lets browsers keep pages, text and redirects for 10 minutes and images and zips for 4 hours
+  (`Cache-Control: public, max-age=…`), as when GitHub Pages served the site behind Cloudflare.
 
 The repository root stays the source and GitHub Pages keeps building it, so it is the fallback.
 
@@ -33,12 +35,12 @@ Cloudflare dashboard → Workers & Pages → Create → Import a repository → 
 | Deploy command | `npx wrangler@4.171.0 deploy -c _worker/wrangler.jsonc` |
 | Non-production branch deploy command | `npx wrangler@4.171.0 versions upload -c _worker/wrangler.jsonc` |
 
-Every push to `main` then builds and deploys. Without a route the Worker answers only at
-`hughqlee-com.<account>.workers.dev`, which is how a build is checked before it serves the site.
+Every push to `main` then builds and deploys. The Worker also answers at
+`hughqlee-com.<account>.workers.dev`.
 
 ## The route
 
-The Worker serves hughqlee.com once `wrangler.jsonc` has
+The Worker serves hughqlee.com through this route in `wrangler.jsonc`:
 
     "routes": [{ "pattern": "hughqlee.com/*", "zone_name": "hughqlee.com" }]
 

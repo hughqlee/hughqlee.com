@@ -7,7 +7,10 @@
   "name": "hughqlee-com",
   "main": "index.js",
   "compatibility_date": "2026-11-01",
-  // Reachable at hughqlee-com.<account>.workers.dev, for checking a build before the route serves it.
+  // hughqlee.com is served by this Worker. The MCP apps' routes (hughqlee.com/mcp/stamp*,
+  // hughqlee.com/mcp/annotate*) are more specific and still win. To roll back, see README.md.
+  "routes": [{ "pattern": "hughqlee.com/*", "zone_name": "hughqlee.com" }],
+  // Also reachable at hughqlee-com.<account>.workers.dev, for checking a build.
   "workers_dev": true,
   "assets": {
     "directory": "../_dist",

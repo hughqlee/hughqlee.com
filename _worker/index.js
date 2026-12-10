@@ -7,7 +7,8 @@
 //     that page's markdown at the page's own URL;
 //   - HTML pages that have a markdown version say so in a Link header;
 //   - redirects to a page's canonical path ("/maker" -> "/maker/") are permanent (301);
-//   - text files are labelled UTF-8.
+//   - text files are labelled UTF-8;
+//   - browsers may keep a page for 10 minutes and an image or zip for 4 hours.
 // Taking the route away in Cloudflare puts GitHub Pages back in front: see _worker/README.md.
 
 export default {
@@ -24,6 +25,7 @@ export default {
         const res = new Response(md.body, md);
         res.headers.set("Content-Type", "text/markdown; charset=utf-8");
         res.headers.set("Content-Location", mdPath);
+        res.headers.set("Cache-Control", cacheControlFor(url.pathname));
         res.headers.append("Vary", "Accept");
         return res;
       }
@@ -64,22 +66,37 @@ export function wantsMarkdown(accept) {
   return md > 0 && md >= html;
 }
 
+// How long a browser may keep a response before asking again: 4 hours for images and zips, 10
+// minutes for everything else, as when GitHub Pages served the site behind Cloudflare. Static
+// assets alone send "max-age=0, must-revalidate", so a repeat visit would ask again for every
+// file, and each ask is a Worker request against the free plan's daily limit.
+const KEEP_LONGER = /\.(png|jpe?g|webp|gif|avif|svg|ico|zip)$/i;
+export function cacheControlFor(pathname) {
+  return `public, max-age=${KEEP_LONGER.test(pathname) ? 14400 : 600}`;
+}
+
 function finish(asset, url, mdPath) {
   const type = asset.headers.get("Content-Type") || "";
   // Static assets redirect only to a page's canonical path ("/maker" -> "/maker/",
   // "/index.html" -> "/"), and that never changes, so say so as GitHub Pages did.
   const slashRedirect = asset.status === 307 || asset.status === 308;
-  const needsCharset = /^(text\/|application\/(xml|json|javascript))/.test(type) && !/charset=/i.test(type);
-  if (!slashRedirect && !needsCharset && !mdPath) return asset;
-
+  const status = slashRedirect ? 301 : asset.status;
   const res = new Response(asset.body, {
-    status: slashRedirect ? 301 : asset.status,
+    status,
     statusText: slashRedirect ? "Moved Permanently" : asset.statusText,
     headers: asset.headers,
   });
-  if (needsCharset) res.headers.set("Content-Type", type + "; charset=utf-8");
-  if (mdPath && asset.status === 200 && type.startsWith("text/html")) {
-    res.headers.append("Link", `<${new URL(mdPath, url).href}>; rel="alternate"; type="text/markdown"`);
+  if (/^(text\/|application\/(xml|json|javascript))/.test(type) && !/charset=/i.test(type)) {
+    res.headers.set("Content-Type", type + "; charset=utf-8");
+  }
+  // A 304 sets the cache time again in the browser, so it gets the same header as the 200.
+  if (status === 200 || status === 301 || status === 304) {
+    res.headers.set("Cache-Control", cacheControlFor(url.pathname));
+  }
+  if (mdPath && ((status === 200 && type.startsWith("text/html")) || status === 304)) {
+    if (status === 200) {
+      res.headers.append("Link", `<${new URL(mdPath, url).href}>; rel="alternate"; type="text/markdown"`);
+    }
     res.headers.append("Vary", "Accept");
   }
   return res;
