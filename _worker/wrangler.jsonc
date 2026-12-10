@@ -1,0 +1,21 @@
+// Cloudflare Workers config for hughqlee.com. Paths are relative to this file.
+// Workers Builds (Cloudflare dashboard → the Worker → Settings → Build) runs, from the repository root:
+//   build command:  python3 _scripts/build_dist.py
+//   deploy command: npx wrangler@4.171.0 deploy -c _worker/wrangler.jsonc
+// See _worker/README.md for local testing, the route and how to roll back to GitHub Pages.
+{
+  "name": "hughqlee-com",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  // Reachable at hughqlee-com.<account>.workers.dev, for checking a build before the route serves it.
+  "workers_dev": true,
+  "assets": {
+    "directory": "../_dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Every request goes through index.js, so a page can answer with markdown.
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true }
+}

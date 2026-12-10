@@ -1,0 +1,58 @@
+# The Worker that serves hughqlee.com
+
+`index.js` serves the site from static assets in `_dist/`, which `_scripts/build_dist.py` builds
+from the repository: the files GitHub Pages publishes (tracked by git, minus names starting with
+`.` or `_`), plus `<page>/index.md`, a markdown version of every page. On top of the files it
+
+- answers a page URL with that markdown when the request's `Accept` header prefers
+  `text/markdown` (`Content-Type: text/markdown; charset=utf-8`, `Vary: Accept`);
+- adds `Link: <…/index.md>; rel="alternate"; type="text/markdown"` to HTML pages;
+- makes redirects to a page's canonical path permanent (`/maker` → `/maker/`, 301);
+- labels text files UTF-8.
+
+The repository root stays the source and GitHub Pages keeps building it, so it is the fallback.
+
+## Local check
+
+    python3 _scripts/build_dist.py
+    npx wrangler@4.171.0 dev -c _worker/wrangler.jsonc
+
+then, for example,
+
+    curl -H 'Accept: text/markdown' http://localhost:8787/knowledge/protein-folding/
+
+## Deploy (Workers Builds)
+
+Cloudflare dashboard → Workers & Pages → Create → Import a repository → `hughqlee/hughqlee.com`:
+
+| Setting | Value |
+|---|---|
+| Worker name | `hughqlee-com` (must match `name` in `wrangler.jsonc`) |
+| Root directory | `/` |
+| Build command | `python3 _scripts/build_dist.py` |
+| Deploy command | `npx wrangler@4.171.0 deploy -c _worker/wrangler.jsonc` |
+| Non-production branch deploy command | `npx wrangler@4.171.0 versions upload -c _worker/wrangler.jsonc` |
+
+Every push to `main` then builds and deploys. Without a route the Worker answers only at
+`hughqlee-com.<account>.workers.dev`, which is how a build is checked before it serves the site.
+
+## The route
+
+The Worker serves hughqlee.com once `wrangler.jsonc` has
+
+    "routes": [{ "pattern": "hughqlee.com/*", "zone_name": "hughqlee.com" }]
+
+The MCP apps keep their own, more specific routes (`hughqlee.com/mcp/stamp*`,
+`hughqlee.com/mcp/annotate*`), and the more specific route wins. `www.hughqlee.com` is not on the
+route: GitHub Pages redirects it to `https://hughqlee.com/`.
+
+Every request runs the Worker (`run_worker_first`), so it counts against the Workers free plan's
+100,000 requests a day. In the dashboard (Worker → Settings → Domains & Routes → the route), set
+the request limit failure mode to **Fail open**: past the limit, requests then go to GitHub Pages
+instead of failing.
+
+## Roll back
+
+Delete the route `hughqlee.com/*` in the dashboard (Worker → Settings → Domains & Routes).
+Requests go straight back to GitHub Pages, which has kept building every push. Then take
+`routes` out of `wrangler.jsonc` so the next deploy does not add it again.
