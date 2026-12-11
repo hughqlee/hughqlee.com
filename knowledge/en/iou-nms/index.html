@@ -1374,15 +1374,31 @@
                     document.getElementById("nms-callout").textContent = describe(cur, t);
                     render();
                 }
+                // Each step of the starting setup has an address, #nms-1 to #nms-7: opening it shows that step,
+                // and moving through the steps changes it (without adding to the history). Once the thresholds or
+                // the boxes change, the steps are no longer those, so the address goes back to the section, #nms.
+                function remember(hash) {
+                    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+                }
                 function go(k, focus) {
                     at = clamp(k, 0, steps.length - 1);
                     update();
+                    remember("#nms-" + (at + 1));
                     if (focus) tabs.children[at].focus();
                 }
                 function rerun() {
                     build();
                     at = steps.length - 1;
                     update();
+                    if (/^#nms-\d+$/.test(location.hash)) remember("#nms");
+                }
+                function openFromHash() {
+                    var m = /^#nms-(\d+)$/.exec(location.hash);
+                    if (!m) return false;
+                    at = clamp(Number(m[1]) - 1, 0, steps.length - 1);
+                    update();
+                    document.getElementById("nms").scrollIntoView();
+                    return true;
                 }
                 tabs.addEventListener("keydown", function (e) {
                     var to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: steps.length - 1 }[e.key];
@@ -1466,7 +1482,8 @@
                 canvas.addEventListener("blur", render);
                 build();
                 at = 0;
-                update();
+                if (!openFromHash()) update();
+                window.addEventListener("hashchange", openFromHash);
             })();
         })();
     </script>

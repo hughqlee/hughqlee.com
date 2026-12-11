@@ -588,7 +588,14 @@
         (function () {
             var data = JSON.parse(document.getElementById("rv-data").textContent);
             var tabs = Array.prototype.slice.call(document.querySelectorAll('.rv-tabs [role="tab"]'));
-            function select(tab, focus) {
+            // 탭마다 주소가 있다: #tesla, #qwen, #alpamayo. 그 주소로 열면 그 탭이 열리고,
+            // 탭을 바꾸면 주소의 #도 바뀐다. 방문 기록은 쌓지 않는다.
+            function keyOf(tab) { return tab.id.replace("rv-tab-", ""); }
+            function tabFor(hash) {
+                return tabs.filter(function (t) { return "#" + keyOf(t) === hash; })[0];
+            }
+            function select(tab, focus, remember) {
+                if (remember) history.replaceState(history.state, "", "#" + keyOf(tab));
                 tabs.forEach(function (t) {
                     var on = t === tab;
                     t.setAttribute("aria-selected", String(on));
@@ -598,17 +605,25 @@
                 if (focus) tab.focus();
             }
             tabs.forEach(function (tab, i) {
-                tab.addEventListener("click", function () { select(tab, false); });
+                tab.addEventListener("click", function () { select(tab, false, true); });
                 tab.addEventListener("keydown", function (e) {
                     var j = e.key === "ArrowRight" ? (i + 1) % tabs.length
                         : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length
                         : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
                     if (j < 0) return;
                     e.preventDefault();
-                    select(tabs[j], true);
+                    select(tabs[j], true, true);
                 });
             });
-            select(tabs[0], false);
+            function openFromHash() {
+                var tab = tabFor(location.hash);
+                if (!tab) return false;
+                select(tab, false);
+                tab.closest("section").scrollIntoView();
+                return true;
+            }
+            if (!openFromHash()) select(tabs[0], false);
+            window.addEventListener("hashchange", openFromHash);
             Array.prototype.forEach.call(document.querySelectorAll(".rv-grid .card"), function (card) {
                 var m = data.cards[card.getAttribute("data-key")];
                 var btn = card.querySelector(".rv-toggle");
