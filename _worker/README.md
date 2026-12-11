@@ -10,7 +10,9 @@ from the repository: the files GitHub Pages publishes (tracked by git, minus nam
 - makes redirects to a page's canonical path permanent (`/maker` → `/maker/`, 301);
 - labels text files UTF-8;
 - lets browsers keep pages, text and redirects for 10 minutes and images and zips for 4 hours
-  (`Cache-Control: public, max-age=…`), as when GitHub Pages served the site behind Cloudflare.
+  (`Cache-Control: public, max-age=…`), as when GitHub Pages served the site behind Cloudflare;
+- answers `410 Gone` (with the 404 page) for `/books/` and everything under it: the bookshelf left
+  the site for good in December 2026.
 
 The repository root stays the source and GitHub Pages keeps building it, so it is the fallback.
 

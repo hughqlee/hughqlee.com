@@ -2,7 +2,7 @@
 """Render the home page's share images (og:image, twitter:image) from the home page itself.
 
   images/og-cover-ko.jpg   from index.html (Korean), for the Korean home, projects, knowledge, and
-                           books pages
+                           maker pages
   images/og-cover.jpg      from en/index.html (English), for the English pages
 
 Each is a 1200 x 630 picture of the home page's terminal window in the dark theme. The page is drawn

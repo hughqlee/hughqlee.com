@@ -1,6 +1,6 @@
 # Hugh Q Lee
 
-> Personal site of Hugh Q Lee, a Vision AI Product Engineer building computer vision and robotic automation systems for zebrafish lab workflows, and an AI engineer with a strong interest in personal branding, entrepreneurship, and company culture. The home page is a short profile that leads to each section: Projects holds selected work, Knowledge holds interactive explanations of concepts Hugh Q Lee has studied, each checked against its original source, Books is a shelf of the books he buys and lends, with reviews from the readers who borrowed them, and Maker holds the hardware and software tools he makes himself, with their files. The site is written in Korean, and every page has an English version translated from the Korean original: the home page at https://hughqlee.com/en/, the projects at https://hughqlee.com/projects/en/, the knowledge pages under https://hughqlee.com/knowledge/en/, the bookshelf at https://hughqlee.com/books/en/, and the maker pages under https://hughqlee.com/maker/en/.
+> Personal site of Hugh Q Lee, a Vision AI Product Engineer building computer vision and robotic automation systems for zebrafish lab workflows, and an AI engineer with a strong interest in personal branding, entrepreneurship, and company culture. The home page is a short profile that leads to each section: Projects holds selected work, Knowledge holds interactive explanations of concepts Hugh Q Lee has studied, each checked against its original source, and Maker holds the hardware and software tools he makes himself, with their files. The site is written in Korean, and every page has an English version translated from the Korean original: the home page at https://hughqlee.com/en/, the projects at https://hughqlee.com/projects/en/, the knowledge pages under https://hughqlee.com/knowledge/en/, and the maker pages under https://hughqlee.com/maker/en/.
 
 Every page also comes as markdown: add index.md to the page's address (for example https://hughqlee.com/knowledge/en/protein-folding/index.md), or request the page itself with the header Accept: text/markdown. HTML pages name their markdown version in a Link header (rel="alternate"; type="text/markdown"). The MCP servers' pages under /mcp/ are HTML only.
 
@@ -66,10 +66,6 @@ Selected work (each is a run report on the projects page; client and lab details
 - [Automated Zebrafish Larva Toxicity Evaluation Platform](https://hughqlee.com/projects/en/#toxicity-evaluation-automation): A microscope automation workflow for 96-well toxicity evaluation, combining plate navigation, autofocus, larva detection, condition classification, and result logging. Completed.
 - [Zebrafish Larva Behavior Tracking and FL/IR Feeding Analytics](https://hughqlee.com/projects/en/#behavior-feeding-analytics): An analysis system that turns recorded well-plate experiments into trajectories, behavior metrics, and fluorescence-based feeding and digestion readouts. Completed.
 - [Robot-Arm Microfluidic Zebrafish 3D Imaging Platform](https://hughqlee.com/projects/en/#robotic-3d-imaging): A scale-up automation platform combining robot-arm handling, visual alignment, microfluidic transfer, rotational capillary imaging, and volumetric fluorescence analysis. In progress.
-
-## Books
-
-- [My Hobby Is Reading](https://hughqlee.com/books/en/): Books Hugh Q Lee has read and rated, lent to friends with no fees: a deposit equal to the price of a new copy, refunded in full on return, and ratings from the readers who borrowed each book. Korean original: [HughQLee는 독서가 취미입니다](https://hughqlee.com/books/).
 
 ## Maker
 

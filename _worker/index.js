@@ -8,7 +8,8 @@
 //   - HTML pages that have a markdown version say so in a Link header;
 //   - redirects to a page's canonical path ("/maker" -> "/maker/") are permanent (301);
 //   - text files are labelled UTF-8;
-//   - browsers may keep a page for 10 minutes and an image or zip for 4 hours.
+//   - browsers may keep a page for 10 minutes and an image or zip for 4 hours;
+//   - the bookshelf, once at /books/, is gone for good: its addresses answer 410 with the 404 page.
 // Taking the route away in Cloudflare puts GitHub Pages back in front: see _worker/README.md.
 
 export default {
@@ -17,6 +18,7 @@ export default {
     if (method !== "GET" && method !== "HEAD") return env.ASSETS.fetch(request);
 
     const url = new URL(request.url);
+    if (isGone(url.pathname)) return gone(url, env);
     const mdPath = markdownPathFor(url.pathname);
 
     if (mdPath && wantsMarkdown(request.headers.get("Accept"))) {
@@ -73,6 +75,18 @@ export function wantsMarkdown(accept) {
 const KEEP_LONGER = /\.(png|jpe?g|webp|gif|avif|svg|ico|zip)$/i;
 export function cacheControlFor(pathname) {
   return `public, max-age=${KEEP_LONGER.test(pathname) ? 14400 : 600}`;
+}
+
+// Pages taken off the site for good. 410 tells search engines to drop them sooner than a 404 would.
+export function isGone(pathname) {
+  return pathname === "/books" || pathname.startsWith("/books/");
+}
+
+async function gone(url, env) {
+  const page = await env.ASSETS.fetch(new Request(new URL("/404", url)));
+  const res = new Response(page.body, { status: 410, statusText: "Gone", headers: page.headers });
+  res.headers.set("Cache-Control", cacheControlFor(url.pathname));
+  return res;
 }
 
 function finish(asset, url, mdPath) {
