@@ -537,12 +537,12 @@
                     </div>
                     <p class="pf-control-sub">Press a number and the loop with the same number in the picture folds. Each press goes from straight to a hairpin in one of four directions, and the rest of the chain follows as a whole.</p>
                     <div class="pf-joints pulse" id="pf-joints">
-                        <button type="button" aria-label="Fold loop 1"><b>1</b><small>straight</small></button>
-                        <button type="button" aria-label="Fold loop 2"><b>2</b><small>straight</small></button>
-                        <button type="button" aria-label="Fold loop 3"><b>3</b><small>straight</small></button>
-                        <button type="button" aria-label="Fold loop 4"><b>4</b><small>straight</small></button>
-                        <button type="button" aria-label="Fold loop 5"><b>5</b><small>straight</small></button>
-                        <button type="button" aria-label="Fold loop 6"><b>6</b><small>straight</small></button>
+                        <button type="button" aria-label="Fold loop 1, now straight"><b>1</b><small>straight</small></button>
+                        <button type="button" aria-label="Fold loop 2, now straight"><b>2</b><small>straight</small></button>
+                        <button type="button" aria-label="Fold loop 3, now straight"><b>3</b><small>straight</small></button>
+                        <button type="button" aria-label="Fold loop 4, now straight"><b>4</b><small>straight</small></button>
+                        <button type="button" aria-label="Fold loop 5, now straight"><b>5</b><small>straight</small></button>
+                        <button type="button" aria-label="Fold loop 6, now straight"><b>6</b><small>straight</small></button>
                     </div>
                 </div>
                 <div class="pf-row">
@@ -905,6 +905,7 @@
             var s = turns[j] === "S";
             b.classList.toggle("bent", !s);
             b.querySelector("small").textContent = s ? "straight" : "folded";
+            b.setAttribute("aria-label", "Fold loop " + (j + 1) + ", now " + (s ? "straight" : "folded"));
             b.disabled = playing;
           });
           if (clicks > 0 && !lit) msg.textContent = "The glow beads still have " + m.glow + " open sides. Try to surround the second strand (green) with the oil strands.";

@@ -1808,6 +1808,16 @@
                         ctx.setLineDash([]);
                     }
                 });
+                // The picture in words, so the result reads without the canvas: the scene's objects and the boxes left.
+                function sceneText(passed, finals) {
+                    var kept = (finals || passed).slice().sort(function (a, b) { return b.score - a.score; });
+                    var top = kept.slice(0, 5).map(function (d) { return NAMES[d.cls] + " " + fixed(d.score, 2); }).join(", ") + (kept.length > 5 ? " 외" : "");
+                    var text = "장면 " + (scene + 1) + "의 물체: " + D.scenes[scene].objects.map(function (o) { return NAMES[o.label]; }).join(", ") + ". ";
+                    if (finals) text += "NMS 뒤 남은 박스 " + kept.length + "개" + (top ? ": " + top : "") + ".";
+                    else text += "점수 기준을 넘은 박스 " + kept.length + "개" + (top ? ". 점수가 높은 박스: " + top : "") + ".";
+                    if (gtCheck.checked) text += " 점선은 정답 박스다.";
+                    return text;
+                }
                 function update() {
                     var threshold = Number(scoreRange.value);
                     var all = candidates(D.scenes[scene].prediction);
@@ -1818,6 +1828,7 @@
                     document.getElementById("count-all").textContent = all.length;
                     document.getElementById("count-pass").textContent = passed.length;
                     document.getElementById("count-final").textContent = state.final ? state.final.length : passed.length;
+                    canvas.setAttribute("aria-label", sceneText(passed, state.final));
                     nmsRange.disabled = !nmsCheck.checked;
                     render();
                 }

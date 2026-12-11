@@ -615,15 +615,15 @@
                     <h3>Structure: 100 input neurons → 4 output neurons, 400 connections</h3>
                     <div class="expert-net">
                         <figure class="inlayer">
-                            <canvas id="in-grid"></canvas>
+                            <canvas id="in-grid" role="img" aria-labelledby="in-cap"></canvas>
                             <figcaption id="in-cap">100 input neurons. By day the chosen picture is the input.</figcaption>
                         </figure>
                         <p class="vote-title">When picture <b id="vote-pic">A</b> is shown, the connections of the lit cells cast votes</p>
                         <div class="outs">
-                            <div class="out" data-k="0"><p class="out-name">A output</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
-                            <div class="out" data-k="1"><p class="out-name">B output</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
-                            <div class="out" data-k="2"><p class="out-name">C output</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
-                            <div class="out" data-k="3"><p class="out-name">D output</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
+                            <div class="out" data-k="0"><p class="out-name">A output</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
+                            <div class="out" data-k="1"><p class="out-name">B output</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
+                            <div class="out" data-k="2"><p class="out-name">C output</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
+                            <div class="out" data-k="3"><p class="out-name">D output</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">spikes 0</p></div>
                         </div>
                         <p class="legend">One cell is the connection from one input neuron to that output. Only the cells the chosen picture turns on are drawn strong. <span class="swatch up"></span>Orange (+) votes for, <span class="swatch down"></span>blue (−) votes against, and a stronger color is a stronger vote. The votes add up to that output’s score, and the output with the highest score is the answer. The bar is the membrane potential; when it fills, the neuron fires.</p>
                     </div>

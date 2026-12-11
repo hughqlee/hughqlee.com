@@ -537,15 +537,15 @@
                     <h3>구조: 입력 뉴런 100개 → 출력 뉴런 4개, 연결 400개</h3>
                     <div class="expert-net">
                         <figure class="inlayer">
-                            <canvas id="in-grid"></canvas>
+                            <canvas id="in-grid" role="img" aria-labelledby="in-cap"></canvas>
                             <figcaption id="in-cap">입력 뉴런 100개. 낮에는 고른 사진이 그대로 입력이다.</figcaption>
                         </figure>
                         <p class="vote-title"><b id="vote-pic">A</b> 사진을 보여 주면, 켜진 칸의 연결이 표를 던진다</p>
                         <div class="outs">
-                            <div class="out" data-k="0"><p class="out-name">A 출력</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
-                            <div class="out" data-k="1"><p class="out-name">B 출력</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
-                            <div class="out" data-k="2"><p class="out-name">C 출력</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
-                            <div class="out" data-k="3"><p class="out-name">D 출력</p><div class="mem"><span></span></div><canvas></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
+                            <div class="out" data-k="0"><p class="out-name">A 출력</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
+                            <div class="out" data-k="1"><p class="out-name">B 출력</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
+                            <div class="out" data-k="2"><p class="out-name">C 출력</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
+                            <div class="out" data-k="3"><p class="out-name">D 출력</p><div class="mem"><span></span></div><canvas aria-hidden="true"></canvas><p class="out-score"></p><p class="out-count">발화 0</p></div>
                         </div>
                         <p class="legend">칸 하나는 입력 뉴런 하나에서 그 출력으로 가는 연결이다. 고른 사진이 켠 칸만 진하게 그렸다. <span class="swatch up"></span>주황(+)은 찬성, <span class="swatch down"></span>파랑(−)은 반대이고, 진할수록 표가 세다. 표를 더한 값이 그 출력의 점수이고, 점수가 가장 높은 출력이 답이다. 막대는 막전위로, 끝까지 차면 발화한다.</p>
                     </div>

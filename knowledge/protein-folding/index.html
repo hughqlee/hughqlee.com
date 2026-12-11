@@ -441,12 +441,12 @@
                     </div>
                     <p class="pf-control-sub">번호를 누르면 그림 속 같은 번호의 고리가 접힙니다. 누를 때마다 곧게 → 네 방향 머리핀으로 바뀌고, 그 뒤 사슬이 통째로 따라옵니다.</p>
                     <div class="pf-joints pulse" id="pf-joints">
-                        <button type="button" aria-label="1번 고리 접기"><b>1</b><small>곧게</small></button>
-                        <button type="button" aria-label="2번 고리 접기"><b>2</b><small>곧게</small></button>
-                        <button type="button" aria-label="3번 고리 접기"><b>3</b><small>곧게</small></button>
-                        <button type="button" aria-label="4번 고리 접기"><b>4</b><small>곧게</small></button>
-                        <button type="button" aria-label="5번 고리 접기"><b>5</b><small>곧게</small></button>
-                        <button type="button" aria-label="6번 고리 접기"><b>6</b><small>곧게</small></button>
+                        <button type="button" aria-label="1번 고리 접기, 지금 곧게"><b>1</b><small>곧게</small></button>
+                        <button type="button" aria-label="2번 고리 접기, 지금 곧게"><b>2</b><small>곧게</small></button>
+                        <button type="button" aria-label="3번 고리 접기, 지금 곧게"><b>3</b><small>곧게</small></button>
+                        <button type="button" aria-label="4번 고리 접기, 지금 곧게"><b>4</b><small>곧게</small></button>
+                        <button type="button" aria-label="5번 고리 접기, 지금 곧게"><b>5</b><small>곧게</small></button>
+                        <button type="button" aria-label="6번 고리 접기, 지금 곧게"><b>6</b><small>곧게</small></button>
                     </div>
                 </div>
                 <div class="pf-row">
@@ -809,6 +809,7 @@
             var s = turns[j] === "S";
             b.classList.toggle("bent", !s);
             b.querySelector("small").textContent = s ? "곧게" : "접힘";
+            b.setAttribute("aria-label", (j + 1) + "번 고리 접기, 지금 " + (s ? "곧게" : "접힘"));
             b.disabled = playing;
           });
           if (clicks > 0 && !lit) msg.textContent = "빛 구슬 옆에 빈칸이 " + m.glow + "개 남았습니다. 두 번째 가닥(초록)을 기름 가닥들로 둘러싸 보세요.";

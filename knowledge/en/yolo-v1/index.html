@@ -1808,6 +1808,16 @@
                         ctx.setLineDash([]);
                     }
                 });
+                // The picture in words, so the result reads without the canvas: the scene's objects and the boxes left.
+                function sceneText(passed, finals) {
+                    var kept = (finals || passed).slice().sort(function (a, b) { return b.score - a.score; });
+                    var top = kept.slice(0, 5).map(function (d) { return NAMES[d.cls] + " " + fixed(d.score, 2); }).join(", ") + (kept.length > 5 ? " and more" : "");
+                    var text = "Scene " + (scene + 1) + " objects: " + D.scenes[scene].objects.map(function (o) { return NAMES[o.label]; }).join(", ") + ". ";
+                    if (finals) text += "After NMS, " + kept.length + (kept.length === 1 ? " box is" : " boxes are") + " left" + (top ? ": " + top : "") + ".";
+                    else text += kept.length + (kept.length === 1 ? " box passes" : " boxes pass") + " the score threshold" + (top ? ". Highest scores: " + top : "") + ".";
+                    if (gtCheck.checked) text += " The dotted boxes are the ground truth.";
+                    return text;
+                }
                 function update() {
                     var threshold = Number(scoreRange.value);
                     var all = candidates(D.scenes[scene].prediction);
@@ -1818,6 +1828,7 @@
                     document.getElementById("count-all").textContent = all.length;
                     document.getElementById("count-pass").textContent = passed.length;
                     document.getElementById("count-final").textContent = state.final ? state.final.length : passed.length;
+                    canvas.setAttribute("aria-label", sceneText(passed, state.final));
                     nmsRange.disabled = !nmsCheck.checked;
                     render();
                 }
