@@ -13,7 +13,12 @@ GitHub Pages back in front. This script
     (title, description, canonical URL, language, other language versions, dates) and the text of
     <main> and <footer>: scripts, styles, buttons, forms, drawings and anything hidden from
     readers (hidden, aria-hidden) are left out. A drawing named with role="img" and aria-label
-    keeps its name.
+    keeps its name;
+  - writes knowledge/index.json, every knowledge page in one file for programs and agents: its
+    title, question, summary, field, dates, the pages to read before and after it, its citations,
+    and its HTML and markdown addresses in Korean and English. It is read from what the pages
+    already carry: the TechArticle in their structured data and the knowledge map (#knowledge-map)
+    that every knowledge page holds a copy of.
 The Worker serves https://hughqlee.com/<page>/index.md as is, and answers a request for a page
 with that markdown when the request's Accept header asks for text/markdown first.
 
@@ -473,6 +478,126 @@ def write_if_changed(dest, data):
     return True
 
 
+ARTICLE_TYPES = {"TechArticle", "Article", "ScholarlyArticle", "LearningResource"}
+
+
+def ld_article(html_text):
+    """The article in a page's JSON-LD (the first TechArticle or the like), or None."""
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, re.S):
+        data = json.loads(m.group(1))
+        for item in data.get("@graph", [data]):
+            if item.get("@type") in ARTICLE_TYPES:
+                return item
+    return None
+
+
+def citations(article):
+    out = []
+    items = article.get("citation") or []
+    for c in items if isinstance(items, list) else [items]:
+        if isinstance(c, str):
+            out.append({"name": c})
+            continue
+        entry = {"name": c.get("name")}
+        if c.get("url"):
+            entry["url"] = c["url"]
+        authors = c.get("author")
+        if authors:
+            entry["authors"] = [a.get("name") if isinstance(a, dict) else a
+                                for a in (authors if isinstance(authors, list) else [authors])]
+        if c.get("datePublished"):
+            entry["year"] = str(c["datePublished"])[:4]
+        out.append(entry)
+    return out
+
+
+def knowledge_index(files):
+    """knowledge/index.json: every knowledge page, from its own structured data and the knowledge map.
+
+    Returns (data, warnings). A page the knowledge map does not know yet is listed without a field.
+    """
+    ko, en = {}, {}
+    for rel in files:
+        parts = rel.parts
+        if rel.name != "index.html" or parts[0] != "knowledge":
+            continue
+        if len(parts) == 3 and parts[1] != "en":
+            ko[parts[1]] = rel
+        elif len(parts) == 4 and parts[1] == "en":
+            en[parts[2]] = rel
+    warnings, kmap, pages = [], None, []
+    html = {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in list(ko.values()) + list(en.values())}
+    for text in html.values():
+        m = re.search(r'<script type="application/json" id="knowledge-map">(.*?)</script>', text, re.S)
+        if m:
+            found = json.loads(m.group(1))
+            if kmap is None or found.get("updated", "") > kmap.get("updated", ""):
+                kmap = found
+    kmap = kmap or {"domains": [], "nodes": [], "edges": []}
+    nodes = {n["id"]: n for n in kmap["nodes"]}
+    parent = {d["id"]: d.get("parent") for d in kmap["domains"]}
+
+    def field_path(field):
+        path = []
+        while field and field not in path:
+            path.insert(0, field)
+            field = parent.get(field)
+        return path
+
+    for slug, rel in ko.items():
+        art = {"ko": ld_article(html[rel]), "en": ld_article(html[en[slug]]) if slug in en else None}
+        if art["ko"] is None:
+            warnings.append(f"{rel}: no TechArticle in its structured data; left out of knowledge/index.json")
+            continue
+        langs = [lang for lang in ("ko", "en") if art[lang]]
+        node = nodes.get(slug)
+        if node is None:
+            warnings.append(f"{rel}: not in the knowledge map; listed in knowledge/index.json without a field")
+        urls = {lang: art[lang].get("url") or f"{SITE}/{(ko if lang == 'ko' else en)[slug].parent.as_posix()}/"
+                for lang in langs}
+        image = art["ko"].get("image")
+        pages.append({
+            "id": slug,
+            "field": node["domain"] if node else None,
+            "fields": field_path(node["domain"]) if node else [],
+            "title": {lang: art[lang].get("headline") for lang in langs},
+            "question": {lang: art[lang].get("alternativeHeadline") for lang in langs
+                         if art[lang].get("alternativeHeadline")},
+            "summary": {lang: node.get("summary" if lang == "ko" else "summary_en") for lang in langs} if node else {},
+            "description": {lang: art[lang].get("description") for lang in langs},
+            "published": art["ko"].get("datePublished"),
+            "modified": max(art[lang].get("dateModified") or "" for lang in langs) or None,
+            "url": urls,
+            "markdown": {lang: urls[lang] + "index.md" for lang in langs},
+            "image": image.get("url") if isinstance(image, dict) else image,
+            "read_after": [e["from"] for e in kmap["edges"] if e["to"] == slug],
+            "read_next": [e["to"] for e in kmap["edges"] if e["from"] == slug],
+            "citations": {lang: citations(art[lang]) for lang in langs},
+        })
+    pages.sort(key=lambda p: (p["published"] or "", p["id"]), reverse=True)
+    listed = {p["id"] for p in pages}
+    planned = [{"id": n["id"], "field": n["domain"], "title": {"ko": n.get("title"), "en": n.get("title_en")},
+                "summary": {"ko": n.get("summary"), "en": n.get("summary_en")},
+                "read_after": [e["from"] for e in kmap["edges"] if e["to"] == n["id"]]}
+               for n in kmap["nodes"] if n.get("status") != "published" and n["id"] not in listed]
+    data = {
+        "name": "Hugh Q Lee · Knowledge",
+        "description": ("Interactive explanations of concepts Hugh Q Lee has studied, each checked against "
+                        "its original source. Korean originals with English translations; every page also "
+                        "comes as markdown. read_after and read_next give the reading order, planned lists "
+                        "pages not written yet, and citations are the sources each page names in its "
+                        "structured data."),
+        "url": {"ko": f"{SITE}/knowledge/", "en": f"{SITE}/knowledge/en/"},
+        "author": {"name": "Hugh Q Lee", "url": f"{SITE}/"},
+        "updated": max((p["modified"] or "" for p in pages), default=None),
+        "fields": [{"id": d["id"], "name": {"ko": d.get("name"), "en": d.get("name_en")},
+                    "parent": d.get("parent")} for d in kmap["domains"]],
+        "pages": pages,
+        "planned": planned,
+    }
+    return data, warnings
+
+
 def page_url_for(rel):
     folder = rel.parent.as_posix()
     return f"{SITE}/" if folder == "." else f"{SITE}/{folder}/"
@@ -518,6 +643,15 @@ def main(argv):
         wanted.add(rel.parent / "index.md")
         if not check:
             changed += write_if_changed(OUT / rel.parent / "index.md", md.encode("utf-8"))
+    index, warnings = knowledge_index(files)
+    for w in warnings:
+        print("warning: " + w, file=sys.stderr)
+    if index["pages"]:
+        rel = Path("knowledge/index.json")
+        wanted.add(rel)
+        if not check:
+            text = json.dumps(index, ensure_ascii=False, indent=2) + "\n"
+            changed += write_if_changed(OUT / rel, text.encode("utf-8"))
     if not check and OUT.exists():
         for path in sorted(OUT.rglob("*"), reverse=True):
             rel = path.relative_to(OUT)
@@ -528,10 +662,11 @@ def main(argv):
                 path.rmdir()
     if check:
         print(f"checked {len(files)} files ({total / 1024 / 1024:.1f} MiB) and {pages} markdown pages"
-              + (f"; {skipped} noindex pages left out" if skipped else ""))
+              + (f"; {skipped} noindex pages left out" if skipped else "")
+              + f"; knowledge/index.json would list {len(index['pages'])} pages")
     else:
-        print(f"_dist/: {len(files)} files ({total / 1024 / 1024:.1f} MiB) and {pages} markdown pages;"
-              f" {changed} written, {removed} removed"
+        print(f"_dist/: {len(files)} files ({total / 1024 / 1024:.1f} MiB), {pages} markdown pages"
+              f" and knowledge/index.json ({len(index['pages'])} pages); {changed} written, {removed} removed"
               + (f"; {skipped} noindex pages left out" if skipped else ""))
     return 0
 

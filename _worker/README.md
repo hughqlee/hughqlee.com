@@ -2,11 +2,16 @@
 
 `index.js` serves the site from static assets in `_dist/`, which `_scripts/build_dist.py` builds
 from the repository: the files GitHub Pages publishes (tracked by git, minus names starting with
-`.` or `_`), plus `<page>/index.md`, a markdown version of every page. On top of the files it
+`.` or `_`), plus `<page>/index.md`, a markdown version of every page, and
+`knowledge/index.json`, every knowledge page in one file (title, question, summary, field, dates,
+reading order, citations, addresses in Korean and English). On top of the files it
 
 - answers a page URL with that markdown when the request's `Accept` header prefers
   `text/markdown` (`Content-Type: text/markdown; charset=utf-8`, `Vary: Accept`);
-- adds `Link: <…/index.md>; rel="alternate"; type="text/markdown"` to HTML pages;
+- adds `Link: <…/index.md>; rel="alternate"; type="text/markdown"` to HTML pages, and
+  `Link: <…/knowledge/index.json>; rel="alternate"; type="application/json"` to `/knowledge/` and
+  `/knowledge/en/`;
+- lets any site read the markdown and `knowledge/index.json` (`Access-Control-Allow-Origin: *`);
 - makes redirects to a page's canonical path permanent (`/maker` → `/maker/`, 301);
 - labels text files UTF-8;
 - lets browsers keep pages, text and redirects for 10 minutes and images and zips for 4 hours

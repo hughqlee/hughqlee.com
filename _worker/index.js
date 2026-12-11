@@ -2,10 +2,13 @@
 //
 // Every file comes from the static assets in _dist/, which _scripts/build_dist.py builds from the
 // repository: the same files GitHub Pages publishes, plus <page>/index.md, a markdown version of
-// each page. This Worker only adds what static files cannot do on their own:
+// each page, and knowledge/index.json, every knowledge page in one file. This Worker only adds
+// what static files cannot do on their own:
 //   - a request for a page whose Accept header prefers text/markdown (as AI agents send) gets
 //     that page's markdown at the page's own URL;
-//   - HTML pages that have a markdown version say so in a Link header;
+//   - HTML pages that have a markdown version say so in a Link header, and the knowledge index
+//     pages also name knowledge/index.json;
+//   - the markdown and knowledge/index.json may be read from any site (Access-Control-Allow-Origin);
 //   - redirects to a page's canonical path ("/maker" -> "/maker/") are permanent (301);
 //   - text files are labelled UTF-8;
 //   - browsers may keep a page for 10 minutes and an image or zip for 4 hours;
@@ -28,6 +31,7 @@ export default {
         res.headers.set("Content-Type", "text/markdown; charset=utf-8");
         res.headers.set("Content-Location", mdPath);
         res.headers.set("Cache-Control", cacheControlFor(url.pathname));
+        res.headers.set("Access-Control-Allow-Origin", "*");
         res.headers.append("Vary", "Accept");
         return res;
       }
@@ -78,6 +82,14 @@ export function cacheControlFor(pathname) {
 }
 
 // Pages taken off the site for good. 410 tells search engines to drop them sooner than a 404 would.
+// Data meant for programs: any site may read it, so a page elsewhere can fetch it in a browser.
+export function isOpenData(pathname) {
+  return pathname.endsWith(".md") || pathname === KNOWLEDGE_INDEX;
+}
+
+const KNOWLEDGE_INDEX = "/knowledge/index.json";
+const KNOWLEDGE_PAGES = new Set(["/knowledge/", "/knowledge/en/"]);
+
 export function isGone(pathname) {
   return pathname === "/books" || pathname.startsWith("/books/");
 }
@@ -107,6 +119,12 @@ function finish(asset, url, mdPath) {
   // A 304 sets the cache time again in the browser, so it gets the same header as the 200.
   if (status === 200 || status === 301 || status === 304) {
     res.headers.set("Cache-Control", cacheControlFor(url.pathname));
+  }
+  if (status === 200 && isOpenData(url.pathname)) {
+    res.headers.set("Access-Control-Allow-Origin", "*");
+  }
+  if (status === 200 && type.startsWith("text/html") && KNOWLEDGE_PAGES.has(url.pathname)) {
+    res.headers.append("Link", `<${new URL(KNOWLEDGE_INDEX, url).href}>; rel="alternate"; type="application/json"`);
   }
   if (mdPath && ((status === 200 && type.startsWith("text/html")) || status === 304)) {
     if (status === 200) {
