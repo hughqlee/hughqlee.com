@@ -85,6 +85,7 @@ export function isGone(pathname) {
 async function gone(url, env) {
   const page = await env.ASSETS.fetch(new Request(new URL("/404", url)));
   const res = new Response(page.body, { status: 410, statusText: "Gone", headers: page.headers });
+  res.headers.set("Content-Type", "text/html; charset=utf-8");
   res.headers.set("Cache-Control", cacheControlFor(url.pathname));
   return res;
 }
