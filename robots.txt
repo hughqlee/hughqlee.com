@@ -1,4 +1,11 @@
+# How AI may use this site (Content Signals, https://contentsignals.org/):
+#   search=yes    index it and show links and short excerpts
+#   ai-input=yes  read it to answer a question, as in AI search
+#   ai-train=no   do not train or fine-tune models on it
+# Files that name their own license on their page, such as CC BY 4.0, keep that license.
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 # folio.html stays crawlable on purpose - it is kept out of the index by its
