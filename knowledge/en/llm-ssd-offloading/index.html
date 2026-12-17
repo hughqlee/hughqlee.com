@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<!--
+  LLM SSD 오프로딩 페이지. 시작: System/Template/web-page.html.
+  문장의 바탕: Explain/LLM SSD 오프로딩.md의 1부(AI 초안, 2026-12-17 "1부 통과, 페이지로").
+  숫자: 영상(Drive Tech Odyssey, 2026-12-15)의 측정. 상한에 따른 자리 나눔, 점 사이 값, M6 맥 미니는 AI 계산(어림)이고 화면에 그렇게 밝힌다.
+  인터랙션의 모든 글은 아래 ss-data에 있다. 스크립트에는 한국어가 없다(영문판은 build_en.py가 ss-data를 번역한다).
+-->
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen4-A3B runs on a 32GB Mac mini | Hugh Q Lee</title>
+    <meta name="description" content="Qwen4-35B-A3B, which seemed to need a Mac with 64GB of memory, runs on a 32GB Mac. The hot blocks read on almost every token stay in RAM; the cold blocks that are hardly ever read (the n-gram table and a long conversation's KV cache) go to the SSD. Lower the memory cap to see when the speed drops, and see how to set up an M6 Mac mini with 32GB.">
+    <meta name="author" content="Hugh Q Lee">
+    <meta name="keywords" content="Qwen4-A3B, 32GB Mac mini, LLM SSD offloading, hot blocks, cold blocks, Qwen4-35B-A3B, Splash, Mac mini M6, local LLM, KV cache, MoE experts, n-gram embedding, sparse attention, quantization, memory bandwidth, run an LLM on a 32GB Mac">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <link rel="canonical" href="https://hughqlee.com/knowledge/en/llm-ssd-offloading/">
+    <!-- 영문판(/knowledge/en/llm-ssd-offloading/)은 System/build_en.py가 이 페이지에서 만든다. 두 판이 서로를 가리킨다. -->
+    <link rel="alternate" hreflang="ko" href="https://hughqlee.com/knowledge/llm-ssd-offloading/">
+    <link rel="alternate" hreflang="en" href="https://hughqlee.com/knowledge/en/llm-ssd-offloading/">
+    <link rel="alternate" hreflang="x-default" href="https://hughqlee.com/knowledge/en/llm-ssd-offloading/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Hugh Q Lee">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ko_KR">
+    <meta property="og:title" content="Qwen4-A3B runs on a 32GB Mac mini">
+    <meta property="og:description" content="Qwen4-35B-A3B, which seemed to need a Mac with 64GB of memory, runs on a 32GB Mac. The hot blocks read on almost every token stay in RAM; the cold blocks that are hardly ever read (the n-gram table and a long conversation's KV cache) go to the SSD. Lower the memory cap to see when the speed drops, and see how to set up an M6 Mac mini with 32GB.">
+    <meta property="og:url" content="https://hughqlee.com/knowledge/en/llm-ssd-offloading/">
+    <meta property="og:image" content="https://hughqlee.com/knowledge/en/llm-ssd-offloading/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Qwen4's three chunks split between memory and the SSD, and the speed curve that drops when the body spills over">
+    <meta property="article:published_time" content="2026-12-17">
+    <meta property="article:modified_time" content="2026-12-17">
+    <meta property="article:author" content="https://hughqlee.com/">
+    <meta property="article:section" content="Knowledge">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Qwen4-A3B runs on a 32GB Mac mini">
+    <meta name="twitter:description" content="Qwen4-35B-A3B, which seemed to need a Mac with 64GB of memory, runs on a 32GB Mac. The hot blocks read on almost every token stay in RAM; the cold blocks that are hardly ever read (the n-gram table and a long conversation's KV cache) go to the SSD. Lower the memory cap to see when the speed drops, and see how to set up an M6 Mac mini with 32GB.">
+    <meta name="twitter:image" content="https://hughqlee.com/knowledge/en/llm-ssd-offloading/og.png">
+    <meta name="twitter:image:alt" content="Qwen4's three chunks split between memory and the SSD, and the speed curve that drops when the body spills over">
+    <!-- 검색엔진과 AI 답변 엔진이 읽는 구조화 데이터. FAQPage의 문장은 본문 "자주 묻는 질문"과 같아야 한다. 질문을 늘리면 둘 다 늘린다. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "@id": "https://hughqlee.com/knowledge/en/llm-ssd-offloading/#article",
+          "headline": "Qwen4-A3B runs on a 32GB Mac mini",
+          "alternativeHeadline": "How does a model that needed 64GB run on a 32GB Mac?",
+          "description": "Qwen4-35B-A3B, which seemed to need a Mac with 64GB of memory, runs on a 32GB Mac. The hot blocks read on almost every token stay in RAM; the cold blocks that are hardly ever read (the n-gram table and a long conversation's KV cache) go to the SSD. Lower the memory cap to see when the speed drops, and see how to set up an M6 Mac mini with 32GB.",
+          "abstract": "Keep only the hot blocks read often (the body) in RAM, and move the cold blocks hardly ever read (the n-gram table and a long conversation's KV cache) to the SSD.",
+          "inLanguage": "en",
+          "datePublished": "2026-12-17",
+          "dateModified": "2026-12-17",
+          "url": "https://hughqlee.com/knowledge/en/llm-ssd-offloading/",
+          "mainEntityOfPage": "https://hughqlee.com/knowledge/en/llm-ssd-offloading/",
+          "image": {
+            "@type": "ImageObject",
+            "url": "https://hughqlee.com/knowledge/en/llm-ssd-offloading/og.png",
+            "width": 1200,
+            "height": 630
+          },
+          "author": {
+            "@id": "https://hughqlee.com/#person"
+          },
+          "publisher": {
+            "@id": "https://hughqlee.com/#person"
+          },
+          "isPartOf": {
+            "@id": "https://hughqlee.com/knowledge/en/#collection"
+          },
+          "isAccessibleForFree": true,
+          "about": [
+            "Qwen4-35B-A3B",
+            "Splash",
+            "KV cache",
+            "Mac mini"
+          ],
+          "citation": [
+            {
+              "@type": "CreativeWork",
+              "name": "Drive Tech Odyssey, How to run Qwen4 on a 32GB Mac mini | When memory runs short, use the SSD (in Korean)",
+              "url": "https://youtu.be/JKGuj0O2bT8"
+            },
+            {
+              "@type": "CreativeWork",
+              "name": "Splash server docs",
+              "url": "https://github.com/incoai/splash/blob/main/docs/server.md"
+            },
+            {
+              "@type": "CreativeWork",
+              "name": "Apple, Mac mini (M6 or M5 Pro) technical specifications",
+              "url": "https://support.apple.com/en-us/128108"
+            },
+            {
+              "@type": "CreativeWork",
+              "name": "Qwen/Qwen4-35B-A3B",
+              "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
+            },
+            {
+              "@type": "CreativeWork",
+              "name": "MiniMax, MFlashKV: SSD KV cache",
+              "url": "https://arxiv.org/abs/2612.09588"
+            }
+          ],
+          "translationOfWork": {
+            "@id": "https://hughqlee.com/knowledge/llm-ssd-offloading/#article"
+          }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://hughqlee.com/#person",
+          "name": "Hugh Q Lee",
+          "url": "https://hughqlee.com/",
+          "jobTitle": "Vision AI Product Engineer",
+          "sameAs": [
+            "https://github.com/hughqlee",
+            "https://www.linkedin.com/in/hughqlee/",
+            "https://x.com/hughqlee/"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Hugh Q Lee",
+              "item": "https://hughqlee.com/en/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Knowledge",
+              "item": "https://hughqlee.com/knowledge/en/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Qwen4-A3B runs on a 32GB Mac mini",
+              "item": "https://hughqlee.com/knowledge/en/llm-ssd-offloading/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://hughqlee.com/knowledge/en/llm-ssd-offloading/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What are hot blocks and cold blocks?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Blocks read often while making tokens are hot blocks; blocks hardly ever read are cold blocks. In Qwen4, the always-read part and the MoE experts are hot, while the n-gram table and most of a long conversation's KV are cold. Hot blocks go in fast RAM, cold blocks on the cheap SSD."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How much memory do you need to run Qwen4-35B-A3B?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "With the 4-bit (Q4_K_M) file and the Splash engine, it runs on the roughly 24GB a 32GB Mac gives the engine. But in the video only 77% of the body stayed in memory, and 180 tokens per second fell to 100. For full speed, the whole body, about 23.7GB, has to fit."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How much slower does an LLM get when part of it moves to the SSD?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It depends on what moves. In the video's measurements (an M5 Max MacBook), the n-gram table ran at the same speed on the SSD, the KV cache got 30–45% slower from 520K tokens, and moving just 13% of the body turned 180 tokens per second into 100. What decided it was not size but how often a part is read."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How should you set up Qwen4 on an M6 Mac mini with 32GB?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "A setup that puts the whole body in memory is best (AI calculation, not measured on an M6). Save room with vision off, 4-bit KV and one request at a time, then either shrink the file to IQ4_XS or Q3_K_XL, or keep it as a dedicated server and raise the memory cap to 27GB."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do the 256GB and 512GB Mac minis differ in LLM speed?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "They differ when part of the body or a long conversation's KV is read from the SSD. The 256GB M6 Mac mini reportedly has a single NAND chip, and it reads from the SSD at about 3.2GB per second, half of the 512GB model's (about 6.4GB), a measurement cited by MacRumors."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why can the KV cache sit on the SSD?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In Qwen4, 10 of the 40 layers use sparse attention and pick and read only blocks of at most 2,048 tokens per layer; the other 30 use linear attention and have no KV that grows. So most of the KV is cold blocks. The previous generation, Qwen3.6, reads the whole past conversation, so it gains nothing from moving its KV to the SSD."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#050607" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+    <script>
+        // 홈페이지와 같은 규칙: 저장된 테마가 있으면 따르고, 없으면 시스템 설정을 따른다. 첫 화면을 그리기 전에 정한다.
+        (function () {
+            var stored = null;
+            try {
+                stored = localStorage.getItem("theme");
+            } catch (error) {
+                stored = null;
+            }
+            var theme = stored === "light" || stored === "dark"
+                ? stored
+                : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <style>
+        :root {
+            --bg: #050607;
+            --panel: #090d10;
+            --panel-soft: #0d1216;
+            --panel-strong: #111820;
+            --line: #202a33;
+            --line-strong: #3a5666;
+            --text: #e7edf2;
+            --muted: #8b9aa6;
+            --faint: #7b8b96;
+            --accent: #69d2ff;
+            --accent-green: #9ce37d;
+            --accent-warn: #f0c674;
+            --accent-soft: rgba(105, 210, 255, 0.14);
+            --danger: #ff8c8c;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --sans: Inter, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+            --radius: 8px;
+            --measure: 720px;
+            color-scheme: dark;
+        }
+
+        :root[data-theme="light"] {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --panel-soft: #f1f5f8;
+            --panel-strong: #e8eff5;
+            --line: #d6e0e8;
+            --line-strong: #8fa9bd;
+            --text: #18212a;
+            --muted: #53616d;
+            --faint: #5f6d78;
+            --accent: #0969a8;
+            --accent-green: #25723f;
+            --accent-warn: #966a10;
+            --accent-soft: rgba(9, 105, 168, 0.12);
+            --danger: #b42323;
+            color-scheme: light;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 17px;
+            line-height: 1.7;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+
+        a { color: var(--accent); text-underline-offset: 3px; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+        .skip {
+            position: absolute;
+            left: 16px;
+            top: -48px;
+            z-index: 10;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+        }
+        .skip:focus { top: 12px; }
+
+        .wrap { width: min(var(--measure), 100% - 32px); margin-inline: auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 0;
+            font-family: var(--mono);
+            font-size: 14px;
+        }
+        .crumbs { color: var(--faint); }
+        .crumbs a { color: var(--muted); text-decoration: none; }
+        .crumbs a:hover { color: var(--accent); }
+        .theme-toggle {
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            cursor: pointer;
+        }
+        .theme-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+        .topbar-tools { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+        .topbar-tools > * { white-space: nowrap; }
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .lang-switch:hover { border-color: var(--line-strong); color: var(--text); }
+
+        .hero { padding: 40px 0 32px; border-bottom: 1px solid var(--line); }
+        .eyebrow {
+            margin: 0 0 12px;
+            color: var(--accent);
+            font-family: var(--mono);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+        }
+        h1 { margin: 0 0 20px; font-size: clamp(28px, 6vw, 44px); line-height: 1.3; letter-spacing: -0.02em; }
+        .lede { margin: 0 0 20px; color: var(--muted); }
+        .answer { margin: 0; padding-left: 14px; border-left: 3px solid var(--accent); font-size: 19px; }
+
+        section { padding: 32px 0; }
+        h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.4; }
+
+        .panel {
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+        }
+        .hint { margin: 0 0 16px; color: var(--muted); }
+
+        .steps { margin: 0; padding-left: 1.4em; }
+        .steps li { margin: 12px 0; }
+        .steps li::marker { color: var(--accent); font-family: var(--mono); }
+        .steps b { display: block; }
+
+        .note {
+            margin: 0 0 10px;
+            padding: 16px 20px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel-soft);
+        }
+        .note p { margin: 6px 0; }
+        .note strong { margin-right: 8px; color: var(--accent-warn); font-family: var(--mono); font-size: 13px; }
+        .note .fact strong { color: var(--accent-green); }
+
+        /* 확인됨 · 가설 · 모름 표시: <span class="tag known">확인됨</span> */
+        .tag {
+            display: inline-block;
+            padding: 4px 6px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1;
+            vertical-align: 2px;
+        }
+        .tag.known { color: var(--accent-green); }
+        .tag.guess { color: var(--accent-warn); }
+        .tag.unknown { color: var(--muted); }
+
+        .links { margin: 0; padding-left: 1.2em; }
+        .links li { margin: 6px 0; }
+
+        .faq { display: grid; gap: 8px; }
+        .faq details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+        .faq summary { min-height: 44px; padding: 11px 16px; font-weight: 600; cursor: pointer; }
+        .faq details[open] summary { border-bottom: 1px solid var(--line); }
+        .faq details p { margin: 0; padding: 12px 16px; }
+
+        /* 메모리 상한 인터랙션 */
+        .ss-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+        .ss-tabs button {
+            min-height: 52px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.3;
+            text-align: left;
+            cursor: pointer;
+        }
+        .ss-tabs button small { display: block; margin-top: 3px; color: var(--faint); font-family: var(--mono); font-size: 12px; font-weight: 400; }
+        .ss-tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+        .ss-tabs button:hover { border-color: var(--line-strong); }
+        .ss-range { display: flex; justify-content: space-between; color: var(--muted); font-family: var(--mono); font-size: 14px; }
+        .ss-range output { color: var(--text); font-weight: 700; }
+        .ss input[type="range"] { width: 100%; min-height: 44px; margin: 2px 0; accent-color: var(--accent); }
+        .ss-note { margin: 0 0 14px; color: var(--faint); font-family: var(--mono); font-size: 12px; }
+        .ss-seg { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
+        .ss-seg legend { width: 100%; margin: 0 0 6px; padding: 0; color: var(--muted); font-family: var(--mono); font-size: 14px; }
+        .ss-seg label { position: relative; }
+        .ss-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .ss-seg span {
+            display: inline-flex;
+            align-items: center;
+            min-height: 40px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            color: var(--muted);
+            font-size: 15px;
+        }
+        .ss-seg input:checked + span { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+        .ss-seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .ss-seg label:hover span { border-color: var(--line-strong); }
+
+        .ss-map { margin: 6px 0 0; }
+        .ss-cap { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+        .ss-row { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; margin: 5px 0; }
+        .ss-row > span { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+        .ss-bar { display: flex; height: 30px; border-radius: 4px; background: var(--panel-soft); overflow: hidden; }
+        .ss-bar i {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 0;
+            height: 100%;
+            overflow: hidden;
+            color: var(--bg);
+            font-family: var(--mono);
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: inset -1px 0 0 var(--panel);
+            transition: width 0.25s ease;
+        }
+        .c-base { background: var(--muted); }
+        .c-exp { background: var(--accent); }
+        .c-kv { background: var(--accent-green); }
+        .c-ple { background: var(--accent-warn); }
+        .ss-bar i.c-os { background: repeating-linear-gradient(45deg, var(--line-strong) 0 2px, transparent 2px 8px); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text); }
+        .ss-scale { position: relative; height: 16px; margin: 2px 0 0 52px; color: var(--faint); font-family: var(--mono); font-size: 11px; }
+        .ss-scale span { position: absolute; top: 0; transform: translateX(-50%); }
+        .ss-scale span:first-child { transform: none; }
+        .ss-scale span:last-child { right: 0; transform: none; }
+
+        .ss-table { width: 100%; margin: 14px 0 0; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+        .ss-table th, .ss-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        .ss-table thead th { color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 600; }
+        .ss-table tbody th { font-weight: 600; }
+        .ss-table td.n, .ss-table th.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
+        .ss-table td.r { padding-left: 12px; color: var(--muted); }
+        .ss-table thead th:last-child { padding-left: 12px; }
+        .ss-table small { display: block; color: var(--faint); font-size: 12px; font-weight: 400; }
+        .sw { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: 0; }
+
+        .ss-chart { display: block; width: 100%; height: 0; margin: 0; overflow: visible; }
+        .ss-chart.ready { height: 230px; margin: 18px 0 0; }
+        .ss-chart .grid { stroke: var(--line); stroke-width: 1; }
+        .ss-chart text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+        .ss-chart text.ax { fill: var(--faint); font-family: var(--sans); font-size: 12px; }
+        .ss-chart .link { fill: none; stroke: var(--accent-green); stroke-width: 1.6; stroke-dasharray: 5 4; }
+        .ss-chart .pt { fill: var(--accent-green); }
+        .ss-chart text.pt-l { fill: var(--text); font-size: 12px; }
+        .ss-chart text.cliff { fill: var(--danger); font-family: var(--sans); font-size: 12px; font-weight: 700; }
+        .ss-chart .now { fill: var(--accent); stroke: var(--panel); stroke-width: 3; }
+        .ss-chart .vline { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+        .ss-chart text.now-l { fill: var(--accent); font-family: var(--sans); font-size: 12px; font-weight: 700; }
+        .ss-legend { margin: 6px 0 0; color: var(--faint); font-size: 13px; line-height: 1.55; }
+
+        .ss-read { margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-soft); }
+        .ss-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; }
+        .ss-big b { font-family: var(--mono); font-size: 32px; line-height: 1.15; }
+        .ss-big .u { color: var(--muted); font-size: 14px; }
+        .ss-read p { margin: 4px 0; }
+        .ss-read .l2 { color: var(--muted); font-size: 15px; }
+        .ss-src { margin: 12px 0 0; color: var(--faint); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+
+        /* 핫 블록과 콜드 블록: 덩어리 카드 넷, RAM·SSD 카드 둘 */
+        .hb-cap { margin: 18px 0 8px; color: var(--muted); font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+        .hb-chunks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 6px; }
+        .hb-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+        .hb-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-soft); }
+        .hb-card p { margin: 0 0 4px; }
+        .hb-card-h { color: var(--accent); font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; }
+        .hb-num { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+        .hb-num small { margin-left: 4px; color: var(--muted); font-family: var(--sans); font-size: 12px; font-weight: 400; }
+        .hb-sub { color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .hb-chunks .hb-card { display: flex; flex-direction: column; padding: 12px 14px; border-top-width: 3px; }
+        .hb-chunks .hb-card-h { color: var(--text); font-weight: 600; letter-spacing: 0; }
+        .hb-chunks .hb-num { margin: 4px 0 6px; font-size: 20px; line-height: 1.2; }
+        .hb-chunks .hb-num small { display: block; margin: 2px 0 0; }
+        .hb-chunks p:not(.hb-num):not(.hb-card-h):not(.hb-to) { font-size: 14px; line-height: 1.5; }
+        .hb-card.hot { border-top-color: var(--danger); }
+        .hb-card.warm { border-top-color: var(--accent-warn); }
+        .hb-card.cold { border-top-color: var(--line-strong); }
+        .hot .heat { color: var(--danger); }
+        .warm .heat { color: var(--accent-warn); }
+        .cold .heat { color: var(--muted); }
+        .hb-to { display: flex; flex-wrap: wrap; gap: 4px; margin: auto 0 0 !important; padding-top: 8px; }
+        .hb-place { display: inline-block; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; font-family: var(--mono); font-size: 12px; line-height: 1.3; }
+        .hb-place.ram { color: var(--accent); }
+        .hb-place.ssd { color: var(--muted); }
+        @media (max-width: 720px) {
+            .hb-chunks { grid-template-columns: 1fr 1fr; }
+        }
+
+        .tbl { overflow-x: auto; margin: 14px 0; }
+        .tbl table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+        .tbl th, .tbl td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        .tbl thead th { color: var(--accent); font-weight: 700; }
+        .tbl tbody th { color: var(--muted); font-family: var(--mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .tbl td.n { font-family: var(--mono); font-weight: 700; }
+        .small { color: var(--muted); font-size: 15px; }
+        .cmd {
+            margin: 14px 0 6px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            font-family: var(--mono);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .wide { margin: 12px 0; padding-left: 1.2em; }
+        .wide li { margin: 8px 0; }
+        .wide b { color: var(--accent); }
+
+        /* 지식 지도: 페이지 맨 위, 이 글이 어느 분야에서 어떤 글과 이어지는지. 데이터는 System/지식 지도.md */
+        .kmap { margin: 0 0 28px; padding: 10px 14px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-soft); }
+        .kmap-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; color: var(--muted); font-size: 13px; }
+        .kmap-label { color: var(--accent); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
+        .kmap-graph { display: block; width: 100%; height: 0; margin: 0; overflow: visible; }
+        .kmap-graph.ready { margin: 8px 0 4px; }
+        .kmap-graph .node rect { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1.2; }
+        .kmap-graph .node text { fill: var(--text); font-family: var(--sans); font-size: 13px; }
+        .kmap-graph .node .soon { fill: var(--muted); font-size: 11px; }
+        .kmap-graph .node.current rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+        .kmap-graph .node.current text { font-weight: 700; }
+        .kmap-graph .node.planned rect { fill: none; stroke-dasharray: 4 3; }
+        .kmap-graph .node.planned text { fill: var(--muted); }
+        .kmap-graph a.node { cursor: pointer; }
+        .kmap-graph a.node:hover rect { stroke: var(--accent); }
+        .kmap-graph .here { fill: var(--accent); font-family: var(--sans); font-size: 11px; font-weight: 600; }
+        .kmap-graph .edge { fill: none; stroke: var(--line-strong); stroke-width: 1.4; }
+        .kmap-graph .edge.on { stroke: var(--accent); }
+        .kmap-graph .tip { fill: var(--line-strong); }
+        .kmap-graph .tip.on { fill: var(--accent); }
+        .kmap-text { margin: 0; color: var(--muted); font-size: 13px; }
+        .kmap-text a { color: var(--text); }
+
+        footer {
+            padding: 24px 0 48px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .panel { padding: 16px 14px; }
+            .ss-table { font-size: 13px; }
+            .tbl table { font-size: 14px; }
+            .hb-vs { grid-template-columns: 1fr; }
+            .hb-chunks .hb-card { padding: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; animation: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="wrap topbar">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/en/">hughqlee.com</a> / <a href="/knowledge/en/">knowledge</a>
+        </nav>
+        <div class="topbar-tools">
+            <a class="lang-switch" href="/knowledge/llm-ssd-offloading/" hreflang="ko" lang="ko">한국어</a>
+            <button id="theme-toggle" class="theme-toggle" type="button">light</button>
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        <section class="hero">
+            <nav class="kmap" aria-label="Knowledge map" data-current="llm-ssd-offloading">
+                <p class="kmap-head"><span class="kmap-label">KNOWLEDGE MAP</span><span class="kmap-path">Machine learning › Language models</span></p>
+                <svg class="kmap-graph" aria-hidden="true" focusable="false"></svg>
+                <p class="kmap-text">Read first: <a href="../pretraining-posttraining-inference/">Pre-training, post-training, inference</a> · Nothing to read after it yet · Same field: <a href="../kimi-k3-1-pro/">Kimi K3.1 Pro</a></p>
+            </nav>
+            <p class="eyebrow">KNOWLEDGE · Language models</p>
+            <h1>Qwen4-A3B runs on a 32GB Mac mini</h1>
+            <p class="lede">Software advances are lowering hardware requirements. 4-bit Qwen4-35B-A3B, which seemed to need 64GB of memory, ran even when held to 24GB, the share a 32GB Mac gives it. The hardware stayed the same. The engine (Splash) placed each chunk of the model separately, and the model (Qwen4) was designed to be split that way.</p>
+            <p class="answer">Keep only the hot blocks read often (the body) in RAM, and move the cold blocks hardly ever read (the n-gram table and a long conversation's KV cache) to the SSD.</p>
+        </section>
+
+        <section aria-labelledby="heat-title">
+            <h2 id="heat-title">Hot blocks and cold blocks</h2>
+            <p>Making one token does not read every block of the model. Blocks read often are hot; blocks hardly ever read are cold.</p>
+            <p class="hb-cap">Qwen4's four chunks: how often one block is read, on average (AI calculation)</p>
+            <div class="hb-chunks">
+                <div class="hb-card hot">
+                    <p class="hb-card-h"><span class="sw c-base"></span>Always-read part</p>
+                    <p><b class="heat">Hot.</b> All of it is read on every token.</p>
+                    <p class="hb-num">1<small>tokens per read</small></p>
+                    <p class="hb-sub">Attention, the shared expert and more. 5.5GB</p>
+                    <p class="hb-to"><b class="hb-place ram">RAM</b></p>
+                </div>
+                <div class="hb-card hot">
+                    <p class="hb-card-h"><span class="sw c-exp"></span>MoE experts</p>
+                    <p><b class="heat">Hot.</b> Each token picks 8 of 256.</p>
+                    <p class="hb-num">32<small>tokens per read</small></p>
+                    <p class="hb-sub">The 8 picked change every time, so at 180 tokens per second each expert is read about 6 times a second. 19.5GB</p>
+                    <p class="hb-to"><b class="hb-place ram">RAM</b></p>
+                </div>
+                <div class="hb-card warm">
+                    <p class="hb-card-h"><span class="sw c-kv"></span>KV cache</p>
+                    <p><b class="heat">Only picked blocks are hot.</b> Each layer picks and reads at most 2,048 tokens.</p>
+                    <p class="hb-num">~250<small>tokens per read</small></p>
+                    <p class="hb-sub">In a 520K-token conversation. Blocks that are not picked are read far less often. About 11KB per token</p>
+                    <p class="hb-to"><b class="hb-place ram">picked blocks: RAM</b><b class="hb-place ssd">the rest: SSD</b></p>
+                </div>
+                <div class="hb-card cold">
+                    <p class="hb-card-h"><span class="sw c-ple"></span>n-gram table</p>
+                    <p><b class="heat">Cold.</b> Each token reads only 16 of 160 million rows.</p>
+                    <p class="hb-num">~10M<small>tokens per read</small></p>
+                    <p class="hb-sub">At 180 tokens per second, one row is read about once every 15 hours. 11.5GB</p>
+                    <p class="hb-to"><b class="hb-place ssd">SSD</b></p>
+                </div>
+            </div>
+            <p class="hb-cap">Where they go: RAM and the SSD</p>
+            <div class="hb-vs">
+                <div class="hb-card">
+                    <p class="hb-card-h">RAM (memory)</p>
+                    <p><b>Close and fast.</b> The GPU reads it directly.</p>
+                    <p class="hb-num">170GB/s</p>
+                    <p class="hb-sub">Memory bandwidth of the 32GB M6 Mac mini. About 22 times the price of an SSD (server DRAM)</p>
+                </div>
+                <div class="hb-card">
+                    <p class="hb-card-h">SSD</p>
+                    <p><b>Far and slow.</b> Data has to be brought into RAM to be read.</p>
+                    <p class="hb-num">about 6.4GB/s</p>
+                    <p class="hb-sub">Read speed of the 512GB M6 Mac mini (3.2GB for 256GB). About 1/22 the price of DRAM</p>
+                </div>
+            </div>
+            <p>Reading the same amount takes the SSD about 27 times longer than RAM (from the bandwidths). Hot blocks on the SSD make every token wait; cold blocks hardly ever do. The price gap is for servers, as MiniMax gives it in the MFlashKV paper.</p>
+            <p class="answer">Hot blocks in RAM, close and fast; cold blocks on the SSD, far and slow but cheap.</p>
+        </section>
+
+        <section aria-labelledby="try-title">
+            <h2 id="try-title">Lower the memory cap</h2>
+            <div class="panel">
+                <p class="hint">On a 64GB MacBook (M5 Max), the video changed only the memory cap and moved the chunks to the SSD one by one. Lower the cap. What happens to the speed when cold blocks go, and when hot blocks are pushed out?</p>
+                <div class="ss" id="ss">
+                    <div class="ss-tabs" role="tablist" aria-label="Choose a Mac">
+                        <button type="button" role="tab" id="ss-tab-lab" aria-controls="ss-lab" aria-selected="true">The video's MacBook<small>M5 Max 64GB · measured</small></button>
+                        <button type="button" role="tab" id="ss-tab-mini" aria-controls="ss-mini" aria-selected="false" tabindex="-1">M6 Mac mini<small>32GB · calculated</small></button>
+                    </div>
+                    <div role="tabpanel" id="ss-lab" aria-labelledby="ss-tab-lab">
+                        <label class="ss-range" for="ss-cap">Memory cap <output id="ss-cap-out" for="ss-cap">34GB</output></label>
+                        <input id="ss-cap" type="range" min="17" max="40" step="1" value="34" list="ss-marks" aria-describedby="ss-cap-note">
+                        <datalist id="ss-marks"><option value="24"></option><option value="26"></option><option value="28"></option><option value="34"></option></datalist>
+                        <p id="ss-cap-note" class="ss-note">Caps measured in the video: 24 · 26 · 28 · 34GB</p>
+                        <fieldset class="ss-seg">
+                            <legend>Conversation length</legend>
+                            <label><input type="radio" name="ss-len" value="33000" checked><span>33K tokens</span></label>
+                            <label><input type="radio" name="ss-len" value="520000"><span>520K tokens</span></label>
+                            <label><input type="radio" name="ss-len" value="1000000"><span>1M tokens</span></label>
+                        </fieldset>
+                    </div>
+                    <div role="tabpanel" id="ss-mini" aria-labelledby="ss-tab-mini" hidden>
+                        <fieldset class="ss-seg">
+                            <legend>Setup</legend>
+                            <label><input type="radio" name="ss-setup" value="base" checked><span>Default</span></label>
+                            <label><input type="radio" name="ss-setup" value="a"><span>A Quality first</span></label>
+                            <label><input type="radio" name="ss-setup" value="b"><span>B Speed first</span></label>
+                            <label><input type="radio" name="ss-setup" value="c"><span>C Dedicated server</span></label>
+                        </fieldset>
+                        <p class="ss-note"><span id="ss-setup-desc">Q4_K_M · cap about 24GB · no knobs</span><br>Three knobs: vision off · 4-bit KV · 1 request slot</p>
+                    </div>
+
+                    <div class="ss-map" aria-hidden="true">
+                        <p class="ss-cap" id="ss-cap-line">Memory cap for the engine: 34GB</p>
+                        <div class="ss-row"><span>Memory</span><div class="ss-bar" id="ss-mem"><i class="c-base" style="width:13.75%">5.5</i><i class="c-exp" style="width:48.74%">19.5</i><i class="c-kv" style="width:22.51%">9.0</i><i class="c-ple"></i><i class="c-os"></i></div></div>
+                        <div class="ss-row"><span>SSD</span><div class="ss-bar" id="ss-ssd"><i class="c-exp"></i><i class="c-kv"></i><i class="c-ple" style="width:28.75%">11.5</i></div></div>
+                        <div class="ss-scale"><span style="left:0">0</span><span style="left:25%">10</span><span style="left:50%">20</span><span style="left:75%">30</span><span>40GB</span></div>
+                    </div>
+                    <table class="ss-table">
+                        <thead><tr><th scope="col">Chunk</th><th scope="col" class="n">Memory GB</th><th scope="col" class="n">SSD GB</th><th scope="col">Read per token</th></tr></thead>
+                        <tbody>
+                            <tr data-k="base"><th scope="row"><span class="sw c-base"></span>Always-read part<small>attention · shared expert · vision · draft model</small></th><td class="n">5.5</td><td class="n">–</td><td class="r">every token · hot</td></tr>
+                            <tr data-k="exp"><th scope="row"><span class="sw c-exp"></span>256 MoE experts</th><td class="n">19.5</td><td class="n">–</td><td class="r">8 per token, different each time · hot</td></tr>
+                            <tr data-k="kv"><th scope="row"><span class="sw c-kv"></span>KV cache · work space</th><td class="n">9.0</td><td class="n">–</td><td class="r">only the blocks each layer picks · only those are hot</td></tr>
+                            <tr data-k="ple"><th scope="row"><span class="sw c-ple"></span>n-gram table</th><td class="n">–</td><td class="n">11.5</td><td class="r">16 rows, about 1.5KB · cold</td></tr>
+                        </tbody>
+                    </table>
+
+                    <svg class="ss-chart" role="img" aria-labelledby="ss-chart-title"><title id="ss-chart-title">Share of the body in memory against tokens per second. The dots are the video's measurements (M5 Max, short conversation); the lines between them are estimates</title></svg>
+                    <p class="ss-legend">Points are the video's measurements (M5 Max, 33K tokens), the dotted line is an estimate between them, and the blue circle is the current state.</p>
+
+                    <div class="ss-read" aria-live="polite">
+                        <p class="ss-big"><b id="ss-big">180</b><span class="u" id="ss-unit">tokens/s</span><span class="tag known" id="ss-tag">measured in the video</span></p>
+                        <p id="ss-line">The 11.5GB n-gram table, made of cold blocks, has gone to the SSD. The body and the KV are in memory.</p>
+                        <p class="l2" id="ss-note2">Only 16 rows (about 1.5KB) of the table are read per token. In the video, moving it to the SSD made no difference in speed.</p>
+                    </div>
+                    <p class="ss-src">Sources: measurements in the Drive Tech Odyssey video (2026-12-15) and the Splash server docs. Where each chunk sits for a cap, the values between the points, and the M6 Mac mini are AI calculations.</p>
+                </div>
+            </div>
+        </section>
+        <script type="application/json" id="ss-data">{
+  "fmt": {"locale": "en-US", "tokUnit": 1000, "tokSuffix": "K", "pct": "%"},
+  "model": {
+    "files": {"q4": 23.66, "iq4": 20.52},
+    "S0": 23.66, "always": 5.5, "alwaysSlope": 0.176, "expShare": 0.824,
+    "vision": 0.9, "work": 3.5, "lane": 0.5, "nvfp4": 0.3,
+    "kvB8": 11040, "kvB4": 6400, "kv64k": 65536, "ple": 11.5, "wholeMin": 2.0,
+    "mac": 32, "scale": 40, "shortLen": 33000, "full": 180,
+    "points": [[0.41, 66], [0.77, 100], [0.87, 100], [1, 180]],
+    "labelPos": [[0, -11, "middle"], [0, 21, "middle"], [0, -11, "middle"], [-11, 4, "end"]],
+    "chartX": [0.3, 1.02],
+    "long": {"520000": {"spill": "80–100", "fit": "150–160", "caps": [28]}, "1000000": {"spill": "50–80", "fit": "", "caps": [28, 34]}}
+  },
+  "setups": {
+    "base": {"short": "Default", "file": "q4", "cap": 24, "knobs": false, "desc": "Q4_K_M · cap about 24GB · no knobs", "note": "The same as the video's MacBook held to 24GB. In the video, this state turned 180 into 100."},
+    "a": {"short": "A", "file": "q4", "cap": 24, "knobs": true, "desc": "Q4_K_M · cap about 24GB · three knobs", "note": "Keeps 4-bit quality and leaves the Mac free for other work. The price: 14% of the body travels to and from the SSD. Here a 512GB SSD reads about twice as fast as a 256GB one."},
+    "b": {"short": "B", "file": "iq4", "cap": 24, "knobs": true, "desc": "IQ4_XS · cap about 24GB · three knobs", "note": "A file 3.1GB smaller lets the whole body fit. The price: how a file below 4 bits does on long tasks is unknown."},
+    "c": {"short": "C", "file": "q4", "cap": 27, "knobs": true, "desc": "Q4_K_M · cap 27GB · three knobs", "note": "Raising the memory cap for the GPU fits the whole 4-bit body. The price: only about 5GB is left for macOS and other apps."}
+  },
+  "text": {
+    "capOut": "{cap}GB",
+    "approx": "~{v}",
+    "unitLab": "tokens/s",
+    "unitMini": "of the body in memory",
+    "memLab": "Memory cap for the engine: {cap}GB",
+    "memMini": "{cap}GB of the {mac}GB memory for the engine; the rest for macOS and other apps",
+    "tags": {"known": "measured in the video", "guess": "estimate", "unknown": "not measured", "calc": "AI calculation"},
+    "chart": {"x": "share of the body (experts) in memory", "y": "tokens/s", "cliff": "13% spilled: ~half speed", "mini": "{name} setup · {pct}%"},
+    "lab": {
+      "all": "The body, the KV and the n-gram table are all in memory.",
+      "noteAll": "Video: moving the table to the SSD left the speed the same. Lower the cap.",
+      "fit": "The 11.5GB n-gram table, made of cold blocks, has gone to the SSD. The body and the KV are in memory.",
+      "noteFit": "Only 16 rows (about 1.5KB) of the table are read per token. In the video, moving it to the SSD made no difference in speed.",
+      "kvSpill": "The body is in memory. Only the KV for {kvm} tokens fits in memory; the KV for the other {kvs} tokens is on the SSD.",
+      "stream": "The body, made of hot blocks, spilled over. Only {pct}% of the experts are in memory; the other {gb}GB is on the SSD.",
+      "streamKv": "The body, made of hot blocks, spilled over. Only {pct}% of the experts are in memory; the other {gb}GB is on the SSD. The KV past the first 64K tokens is on the SSD too.",
+      "noteS": {
+        "0.87": "Video: at a 26GB cap, 13% of the body was pushed to the SSD and 180 became 100, because which experts get called changes with every token.",
+        "0.77": "Video: at a 24GB cap (the share a 32GB Mac gives the engine), only 77% of the body stayed in memory and 180 became 100.",
+        "0.41": "Video: with only 41% of the body in memory, it ran at 66 tokens/s."
+      },
+      "noteSMid": "The video did not measure this cap. The number is an estimate that joins the video's measured points.",
+      "noteSLong": "The video did not measure a case where both the body and the KV travel to and from the SSD.",
+      "otherCap": "The video did not measure this cap, so the number is an estimate.",
+      "noteLong": {
+        "520000": {"spill": "Video: at 520K tokens, 150–160 tokens/s with all the KV in memory, and 80–100 with part of it on the SSD (30–45% slower).", "fit": "Video: at 520K tokens, 150–160 tokens/s with all the KV in memory. Lower the cap to 30GB or less and part of the KV goes to the SSD."},
+        "1000000": {"spill": "Video: at 1M tokens, both the 34GB and the 28GB settings read part of the KV from the SSD, at 50–80 tokens/s.", "fit": "The video did not measure 1M tokens with all the KV in memory."}
+      }
+    },
+    "mini": {"below": "Below the cliff: {gb}GB of experts are read from the SSD.", "above": "Above the cliff: the whole body is in memory."}
+  }
+}</script>
+
+        <section aria-labelledby="setup-title">
+            <h2 id="setup-title">Setups for an M6 Mac mini with 32GB</h2>
+            <p>This is an AI calculation. It was not measured on an M6 Mac mini, so it gives the share of the body that fits in memory instead of a speed. All three setups turn on vision off (--language-only), 4-bit KV (--kv-format nvfp4) and one request slot (--max-concurrent-requests 1).</p>
+            <div class="tbl">
+                <table>
+                    <thead><tr><td></td><th scope="col">A. Quality first</th><th scope="col">B. Speed first</th><th scope="col">C. Dedicated server</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">File</th><td>Q4_K_M</td><td>IQ4_XS or Q3_K_XL</td><td>Q4_K_M</td></tr>
+                        <tr><th scope="row">Memory cap</th><td>Default (about 24GB)</td><td>Default (about 24GB)</td><td>27GB (raise the GPU cap)</td></tr>
+                        <tr><th scope="row">Body in memory</th><td class="n">86%</td><td class="n">100%</td><td class="n">100%</td></tr>
+                        <tr><th scope="row">The price</th><td>14% of the body travels to and from the SSD</td><td>How files under 4 bits do on long tasks is unknown</td><td>Only about 5GB is left for macOS</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Recommendation (AI): C for a dedicated server, A for your main computer, B if a file under 4 bits holds up on long tasks. For A and long conversations, which read from the SSD, the 512GB model is better. The 256GB model reportedly has a single NAND chip, and it reads from the SSD at half the speed.</p>
+            <pre class="cmd"><code>sudo sysctl iogpu.wired_limit_mb=28672
+splash serve --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M \
+  --max-memory 27G --language-only --kv-format nvfp4 \
+  --max-concurrent-requests 1 --max-context 200K --idle-release off</code></pre>
+            <p class="small">An example command for C. The first line raises the GPU memory cap. 4-bit KV (nvfp4) arrived in Splash 1.8.0. The video's creator uses 1.7.7 (with INT8 KV) because of reports that long agent tasks repeat the same decision on 1.8.x.</p>
+        </section>
+
+        <section aria-labelledby="wide-title">
+            <h2 id="wide-title">Same shape, different limits</h2>
+            <p>Here the software is both the engine and the model's design. Software advances have been easing hardware limits one at a time.</p>
+            <ol class="wide">
+                <li><b>Quantization</b> (FP16 → Q4) eased the memory capacity limit (about 70 → 24GB).</li>
+                <li><b>MoE</b> eased the memory bandwidth limit (parameters read per token 35B → 3B).</li>
+                <li><b>Hot/cold placement</b> (Splash) eased the memory capacity limit (only the body in RAM, the 11.5GB n-gram table on the SSD).</li>
+                <li><b>Speculative decoding</b> (DFlash2) eased the memory bandwidth limit (one read of the weights checks 1 token → several).</li>
+                <li><b>Sparse attention</b> eased the conversation length limit (KV read per layer: all of it → at most 2,048 tokens).</li>
+                <li><b>Linear attention</b> eased the conversation length limit (KV that grows with the conversation → a state of fixed size).</li>
+                <li><b>The n-gram table</b> eased the compute limit (computing → reading a memorized table).</li>
+            </ol>
+            <p><span class="tag guess">Hypothesis</span> As memory prices rise, more designs will send cold blocks to the SSD, and models will be built with the SSD in mind from the start. MiniMax's MFlashKV has already retrained a model to pick the KV blocks it will read two layers ahead. The yardstick for choosing hardware will also move from memory capacity to the size of the hot blocks, memory bandwidth and SSD speed.</p>
+            <p>Still, hot blocks have to stay in RAM, and now SSD speed and write endurance count too. The requirements went down, and by as much, they also changed.</p>
+        </section>
+
+        <section aria-labelledby="myth-title">
+            <h2 id="myth-title">Common misconceptions</h2>
+            <div class="note">
+                <p><strong>Misconception</strong>The whole model file has to fit in memory to run it.</p>
+                <p class="fact"><strong>In fact</strong>Only the hot blocks (the body) have to fit. By default, Splash reads the 11.5GB n-gram table from the SSD.</p>
+            </div>
+            <div class="note">
+                <p><strong>Misconception</strong>Any model can save memory on its KV cache by putting it on the SSD.</p>
+                <p class="fact"><strong>In fact</strong>A model that reads the whole past conversation for each answer (the previous generation, Qwen3.6) gains nothing. Qwen4 reads only the blocks it picks, so its KV can go.</p>
+            </div>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">Frequently asked questions</h2>
+            <!-- head의 FAQPage와 문장이 같아야 한다. -->
+            <div class="faq">
+                <details>
+                    <summary>What are hot blocks and cold blocks?</summary>
+                    <p>Blocks read often while making tokens are hot blocks; blocks hardly ever read are cold blocks. In Qwen4, the always-read part and the MoE experts are hot, while the n-gram table and most of a long conversation's KV are cold. Hot blocks go in fast RAM, cold blocks on the cheap SSD.</p>
+                </details>
+                <details>
+                    <summary>How much memory do you need to run Qwen4-35B-A3B?</summary>
+                    <p>With the 4-bit (Q4_K_M) file and the Splash engine, it runs on the roughly 24GB a 32GB Mac gives the engine. But in the video only 77% of the body stayed in memory, and 180 tokens per second fell to 100. For full speed, the whole body, about 23.7GB, has to fit.</p>
+                </details>
+                <details>
+                    <summary>How much slower does an LLM get when part of it moves to the SSD?</summary>
+                    <p>It depends on what moves. In the video's measurements (an M5 Max MacBook), the n-gram table ran at the same speed on the SSD, the KV cache got 30–45% slower from 520K tokens, and moving just 13% of the body turned 180 tokens per second into 100. What decided it was not size but how often a part is read.</p>
+                </details>
+                <details>
+                    <summary>How should you set up Qwen4 on an M6 Mac mini with 32GB?</summary>
+                    <p>A setup that puts the whole body in memory is best (AI calculation, not measured on an M6). Save room with vision off, 4-bit KV and one request at a time, then either shrink the file to IQ4_XS or Q3_K_XL, or keep it as a dedicated server and raise the memory cap to 27GB.</p>
+                </details>
+                <details>
+                    <summary>Do the 256GB and 512GB Mac minis differ in LLM speed?</summary>
+                    <p>They differ when part of the body or a long conversation's KV is read from the SSD. The 256GB M6 Mac mini reportedly has a single NAND chip, and it reads from the SSD at about 3.2GB per second, half of the 512GB model's (about 6.4GB), a measurement cited by MacRumors.</p>
+                </details>
+                <details>
+                    <summary>Why can the KV cache sit on the SSD?</summary>
+                    <p>In Qwen4, 10 of the 40 layers use sparse attention and pick and read only blocks of at most 2,048 tokens per layer; the other 30 use linear attention and have no KV that grows. So most of the KV is cold blocks. The previous generation, Qwen3.6, reads the whole past conversation, so it gains nothing from moving its KV to the SSD.</p>
+                </details>
+            </div>
+        </section>
+
+        <section aria-labelledby="more-title">
+            <h2 id="more-title">Further reading</h2>
+            <ul class="links">
+                <li><a href="https://youtu.be/JKGuj0O2bT8">Drive Tech Odyssey, How to run Qwen4 on a 32GB Mac mini | When memory runs short, use the SSD (YouTube, in Korean, 2026-12-15)</a></li>
+                <li><a href="https://github.com/incoai/splash/blob/main/docs/server.md">Splash server docs: KV on the SSD, PLE table streaming, Streamed experts (GitHub)</a></li>
+                <li><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen/Qwen4-35B-A3B (Hugging Face)</a></li>
+                <li><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF">unsloth/Qwen4-35B-A3B-GGUF (Hugging Face)</a></li>
+                <li><a href="https://support.apple.com/en-us/128108">Apple, Mac mini (M6 or M5 Pro) technical specifications</a></li>
+                <li><a href="https://www.macrumors.com/2026/09/22/new-mac-mini-ssd-cant-be-removed/">MacRumors, The new Mac mini's SSD can't be removed (2026-09-22)</a></li>
+                <li><a href="https://arxiv.org/abs/2612.09588">MiniMax, MFlashKV paper (arXiv 2612.09588, 2026-12-06)</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="wrap">
+        Last updated <time datetime="2026-12-17">2026-12-17</time> · <a href="/en/">Hugh Q Lee</a> · Translated from the <a href="/knowledge/llm-ssd-offloading/" hreflang="ko">Korean original</a>
+    </footer>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var toggle = document.getElementById("theme-toggle");
+            function render() {
+                var dark = root.dataset.theme !== "light";
+                toggle.textContent = dark ? "light" : "dark";
+                toggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+            }
+            toggle.addEventListener("click", function () {
+                var next = root.dataset.theme === "light" ? "dark" : "light";
+                root.dataset.theme = next;
+                try {
+                    localStorage.setItem("theme", next);
+                } catch (error) {
+                    // 저장할 수 없어도 이번 방문에서는 전환된다.
+                }
+                render();
+            });
+            render();
+        })();
+
+        // Memory-cap interaction. Every string comes from #ss-data, so this script holds no Korean.
+        // The numbers: the video's measurements (points, long-context ranges) and an AI estimate of where each chunk sits.
+        (function () {
+            "use strict";
+            var box = document.getElementById("ss");
+            var src = document.getElementById("ss-data");
+            if (!box || !src) return;
+            var D = JSON.parse(src.textContent);
+            var M = D.model, T = D.text;
+            var NS = "http://www.w3.org/2000/svg";
+            function $(id) { return document.getElementById(id); }
+            var cap = $("ss-cap"), svg = box.querySelector(".ss-chart");
+            var state = { mode: "lab", cap: Number(cap.value), len: M.shortLen, setup: "base" };
+            var last = null;
+
+            function fill(t, v) { return t.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? String(v[k]) : m; }); }
+            function num(x, d) { return x.toLocaleString(D.fmt.locale, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+            function gb(x) { return num(Math.max(0, x), 1); }
+            function tok(n) { var v = n / D.fmt.tokUnit, d = v >= 100 || Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1; return num(v, d) + D.fmt.tokSuffix; }
+            function pct(f) { return Math.round(f * 100); }
+
+            // Where each chunk sits for a cap. The engine keeps the experts whole while it can,
+            // and lets the rarely read chunks go to the SSD first: the n-gram table, then the KV cache.
+            function plan(o) {
+                var always = M.always + M.alwaysSlope * (o.S - M.S0) - (o.knobs ? M.vision : 0);
+                var R = M.expShare * o.S;
+                var work = M.work - (o.knobs ? M.lane + M.nvfp4 : 0);
+                var kvB = o.knobs ? M.kvB4 : M.kvB8;
+                var need = o.len * kvB / 1e9;
+                var p = { always: always, R: R, kvB: kvB, need: need };
+                var room = o.cap - always - R;
+                if (room >= M.wholeMin - 1e-9) {
+                    p.f = 1;
+                    p.expMem = R;
+                    p.pleMem = room - need >= M.ple ? M.ple : 0;
+                    p.kvRoom = room - p.pleMem;
+                    p.kvMem = Math.min(need, p.kvRoom);
+                } else {
+                    p.expMem = Math.max(0, Math.min(R, o.cap - always - work));
+                    p.f = p.expMem / R;
+                    p.pleMem = 0;
+                    p.kvRoom = o.cap - always - p.expMem;
+                    p.kvMem = Math.min(need, M.kv64k * kvB / 1e9);
+                }
+                p.expSsd = R - p.expMem;
+                p.kvSsd = Math.max(0, need - p.kvMem);
+                p.pleSsd = M.ple - p.pleMem;
+                return p;
+            }
+
+            function near(f) {
+                for (var i = 0; i < M.points.length; i++) if (Math.abs(f - M.points[i][0]) <= 0.006) return M.points[i];
+                return null;
+            }
+            // Short-conversation speed: the measured points joined by straight lines.
+            function shortSpeed(f) {
+                var P = M.points;
+                if (f <= P[0][0]) return P[0][1];
+                for (var i = 1; i < P.length; i++) {
+                    if (f <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (f - P[i - 1][0]) / (P[i][0] - P[i - 1][0]);
+                }
+                return P[P.length - 1][1];
+            }
+
+            function labRead(p) {
+                var L = T.lab, r = {};
+                if (p.f < 1) {
+                    r.line = fill(p.kvSsd > 1e-6 ? L.streamKv : L.stream, { pct: pct(p.f), gb: gb(p.expSsd) });
+                    if (state.len > M.shortLen) { r.big = "—"; r.tag = "unknown"; r.note = L.noteSLong; return r; }
+                    var hit = near(p.f);
+                    if (hit) { r.big = num(hit[1], 0); r.tag = "known"; r.note = L.noteS[String(hit[0])]; }
+                    else { r.big = fill(T.approx, { v: num(Math.round(shortSpeed(p.f)), 0) }); r.tag = "guess"; r.note = L.noteSMid; }
+                    return r;
+                }
+                if (state.len <= M.shortLen) {
+                    r.big = num(M.full, 0);
+                    r.tag = "known";
+                    r.line = p.pleMem ? L.all : L.fit;
+                    r.note = p.pleMem ? L.noteAll : L.noteFit;
+                    return r;
+                }
+                var spill = p.kvSsd > 1e-6, k = String(state.len), m = M.long[k];
+                r.line = spill ? fill(L.kvSpill, { kvm: tok(p.kvMem * 1e9 / p.kvB), kvs: tok(p.kvSsd * 1e9 / p.kvB) }) : L.fit;
+                r.note = L.noteLong[k][spill ? "spill" : "fit"];
+                if (!spill && m.fit) { r.big = m.fit; r.tag = "known"; }
+                else if (!spill) { r.big = "—"; r.tag = "unknown"; }
+                // How much spills changes the speed, so only the caps the video used count as measured.
+                else if (m.caps.indexOf(state.cap) >= 0) { r.big = m.spill; r.tag = "known"; }
+                else { r.big = fill(T.approx, { v: m.spill }); r.tag = "guess"; r.note += " " + L.otherCap; }
+                return r;
+            }
+
+            function setBar(id, values) {
+                var bar = $(id);
+                Object.keys(values).forEach(function (k) {
+                    var seg = bar.querySelector(".c-" + k);
+                    var v = Math.max(0, values[k]), w = v / M.scale * 100;
+                    seg.style.width = (v < 0.05 ? 0 : w) + "%";
+                    seg.textContent = bar.clientWidth * w / 100 >= 32 ? gb(v) : "";
+                });
+            }
+            function setRow(k, mem, ssd) {
+                var row = box.querySelector('tr[data-k="' + k + '"]');
+                row.cells[1].textContent = mem > 0.05 ? gb(mem) : "–";
+                row.cells[2].textContent = ssd > 0.05 ? gb(ssd) : "–";
+            }
+
+            function render() {
+                var lab = state.mode === "lab", s = null, o;
+                if (lab) o = { S: M.files.q4, cap: state.cap, len: state.len, knobs: false };
+                else { s = D.setups[state.setup]; o = { S: M.files[s.file], cap: s.cap, len: M.shortLen, knobs: s.knobs }; }
+                var p = plan(o), r;
+                if (lab) r = labRead(p);
+                else r = { big: pct(p.f) + D.fmt.pct, tag: "calc", line: p.f < 1 ? fill(T.mini.below, { gb: gb(p.expSsd) }) : T.mini.above, note: s.note };
+                $("ss-cap-out").textContent = fill(T.capOut, { cap: state.cap });
+                $("ss-cap-line").textContent = lab ? fill(T.memLab, { cap: state.cap }) : fill(T.memMini, { mac: M.mac, cap: s.cap });
+                setBar("ss-mem", { base: p.always, exp: p.expMem, kv: p.kvRoom, ple: p.pleMem, os: lab ? 0 : M.mac - s.cap });
+                setBar("ss-ssd", { exp: p.expSsd, kv: p.kvSsd, ple: p.pleSsd });
+                setRow("base", p.always, 0);
+                setRow("exp", p.expMem, p.expSsd);
+                setRow("kv", p.kvRoom, p.kvSsd);
+                setRow("ple", p.pleMem, p.pleSsd);
+                $("ss-big").textContent = r.big;
+                $("ss-unit").textContent = lab ? T.unitLab : T.unitMini;
+                var tag = $("ss-tag");
+                tag.className = "tag " + ({ known: "known", guess: "guess", unknown: "unknown", calc: "guess" })[r.tag];
+                tag.textContent = T.tags[r.tag];
+                $("ss-line").textContent = r.line;
+                $("ss-note2").textContent = r.note;
+                if (!lab) $("ss-setup-desc").textContent = s.desc;
+                last = { p: p, lab: lab, s: s };
+                drawChart();
+            }
+
+            function el(tag, attrs, parent) {
+                var e = document.createElementNS(NS, tag);
+                Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+                parent.appendChild(e);
+                return e;
+            }
+            function drawChart() {
+                if (!svg || !last) return;
+                var keep = svg.querySelector("title");
+                while (svg.lastChild && svg.lastChild !== keep) svg.removeChild(svg.lastChild);
+                var W = Math.round(svg.getBoundingClientRect().width) || 600, H = 230;
+                var L = 38, R = 12, top = 14, B = 40, x0 = M.chartX[0], x1 = M.chartX[1];
+                function X(f) { return L + (f - x0) / (x1 - x0) * (W - L - R); }
+                function Y(v) { return top + (1 - v / 200) * (H - top - B); }
+                svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+                svg.classList.add("ready");
+                [0, 50, 100, 150, 200].forEach(function (v) {
+                    el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), "class": "grid" }, svg);
+                    el("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, svg).textContent = v;
+                });
+                [0.4, 0.6, 0.8, 1].forEach(function (f) {
+                    el("text", { x: X(f), y: H - B + 16, "text-anchor": "middle" }, svg).textContent = pct(f) + D.fmt.pct;
+                });
+                el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle", "class": "ax" }, svg).textContent = T.chart.x;
+                el("text", { x: L + 4, y: top + 12, "class": "ax" }, svg).textContent = T.chart.y;
+                el("polyline", { points: M.points.map(function (q) { return X(q[0]) + "," + Y(q[1]); }).join(" "), "class": "link" }, svg);
+                el("text", { x: X(0.9) - 8, y: Y(142), "text-anchor": "end", "class": "cliff" }, svg).textContent = T.chart.cliff;
+                M.points.forEach(function (q, i) {
+                    var at = M.labelPos[i];
+                    el("circle", { cx: X(q[0]), cy: Y(q[1]), r: 4.5, "class": "pt" }, svg);
+                    el("text", { x: X(q[0]) + at[0], y: Y(q[1]) + at[1], "text-anchor": at[2], "class": "pt-l" }, svg).textContent = pct(q[0]) + D.fmt.pct + " · " + q[1];
+                });
+                if (last.lab) {
+                    var v = last.p.f < 1 ? shortSpeed(last.p.f) : M.full;
+                    el("circle", { cx: X(last.p.f), cy: Y(v), r: 7.5, "class": "now" }, svg);
+                } else {
+                    var xf = X(last.p.f);
+                    el("line", { x1: xf, x2: xf, y1: top, y2: H - B, "class": "vline" }, svg);
+                    el("text", { x: xf - 6, y: H - B - 8, "text-anchor": "end", "class": "now-l" }, svg).textContent = fill(T.chart.mini, { name: last.s.short, pct: pct(last.p.f) });
+                }
+            }
+
+            var tabs = [$("ss-tab-lab"), $("ss-tab-mini")];
+            function select(i, focus) {
+                tabs.forEach(function (t, k) {
+                    var on = k === i;
+                    t.setAttribute("aria-selected", on ? "true" : "false");
+                    t.tabIndex = on ? 0 : -1;
+                    $(t.getAttribute("aria-controls")).hidden = !on;
+                });
+                if (focus) tabs[i].focus();
+                state.mode = i === 0 ? "lab" : "mini";
+                render();
+            }
+            tabs.forEach(function (t, k) {
+                t.addEventListener("click", function () { select(k, false); });
+                t.addEventListener("keydown", function (e) {
+                    var to = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[e.key];
+                    if (to == null) return;
+                    e.preventDefault();
+                    select((to + tabs.length) % tabs.length, true);
+                });
+            });
+            cap.addEventListener("input", function () { state.cap = Number(cap.value); render(); });
+            Array.prototype.forEach.call(box.querySelectorAll('input[name="ss-len"]'), function (r) {
+                r.addEventListener("change", function () { if (r.checked) { state.len = Number(r.value); render(); } });
+            });
+            Array.prototype.forEach.call(box.querySelectorAll('input[name="ss-setup"]'), function (r) {
+                r.addEventListener("change", function () { if (r.checked) { state.setup = r.value; render(); } });
+            });
+            render();
+            if ("ResizeObserver" in window) {
+                var lastW = 0;
+                new ResizeObserver(function () {
+                    var w = Math.round(svg.getBoundingClientRect().width);
+                    if (w && w !== lastW) { lastW = w; render(); }
+                }).observe(svg);
+            }
+        })();
+    </script>
+    <script type="application/json" id="knowledge-map">{"updated":"2026-12-17","domains":[{"id":"cv","name":"컴퓨터 비전","name_en":"Computer vision"},{"id":"det","name":"물체 탐지","name_en":"Object detection","parent":"cv"},{"id":"mic","name":"현미경 이미징","name_en":"Microscope imaging"},{"id":"ml","name":"기계 학습","name_en":"Machine learning"},{"id":"llm","name":"언어 모델","name_en":"Language models","parent":"ml"},{"id":"rob","name":"로봇·자동화","name_en":"Robotics and automation"},{"id":"ct","name":"X선·CT 영상","name_en":"X-ray and CT imaging"},{"id":"st","name":"컴퓨터·저장장치","name_en":"Computer storage"},{"id":"wl","name":"무선 통신","name_en":"Wireless communication"},{"id":"cg","name":"컴퓨터 그래픽스","name_en":"Computer graphics"},{"id":"pl","name":"프로그래밍 언어","name_en":"Programming languages"},{"id":"se","name":"소프트웨어 공학","name_en":"Software engineering"},{"id":"ad","name":"자율주행","name_en":"Autonomous driving","parent":"rob"},{"id":"bio","name":"생명과학","name_en":"Life science"},{"id":"prot","name":"단백질","name_en":"Proteins","parent":"bio"}],"nodes":[{"id":"iou-nms","title":"IOU·NMS","title_en":"IOU & NMS","domain":"det","status":"published","href":"../iou-nms/","summary":"두 박스가 얼마나 겹치는지 재고, 한 물체에 박스를 하나만 남기기","summary_en":"Measure how much two boxes overlap, and keep one box per object"},{"id":"yolo-v1","title":"YOLOv1","title_en":"YOLOv1","domain":"det","status":"published","href":"../yolo-v1/","summary":"사진을 7×7 칸으로 나누고 신경망을 한 번만 통과시켜 모든 물체를 찾기","summary_en":"Split the image into a 7×7 grid and find every object in one pass of the network"},{"id":"yolo-v2","title":"YOLOv2","title_en":"YOLOv2","domain":"det","status":"published","href":"../yolo-v2/","summary":"칸마다 앵커 박스 5개로 물체를 나눠 맡고, 패스스루 층으로 세밀한 특징을 더하기","summary_en":"Share the objects among five anchor boxes per cell, and add fine detail with a passthrough layer"},{"id":"yolo-v3","title":"YOLOv3","title_en":"YOLOv3","domain":"det","status":"published","href":"../yolo-v3/","summary":"세 크기의 격자에 앵커 9개를 나눠 크고 작은 물체를 맡기고, 정답마다 앵커 하나에만 물체 있음을 가르치기","summary_en":"Spread nine anchors over grids of three sizes to cover large and small objects, and teach only one anchor per object that it holds an object"},{"id":"map","title":"mAP","title_en":"mAP","domain":"det","status":"planned","summary":"탐지기 전체의 성적 매기기","summary_en":"Score a detector as a whole"},{"id":"phase-contrast-microscopy","title":"위상차 현미경","title_en":"Phase contrast microscopy","domain":"mic","status":"published","href":"../phase-contrast-microscopy/","summary":"투명한 시료가 늦춘 빛을 위상판으로 밝기의 차이로 바꾸기","summary_en":"Turn the delay a transparent specimen gives light into differences in brightness with a phase plate"},{"id":"train-val-calib-test","title":"train·val·calib·test","title_en":"train/val/calib/test","domain":"ml","status":"published","href":"../train-val-calib-test/","summary":"학습이 끝난 뒤 데이터로 정하는 온도 T와 threshold를 위해 칸 하나를 더 두기","summary_en":"Keep one more split for what is fitted after training: the temperature T and the threshold"},{"id":"error-backpropagation","title":"역전파","title_en":"Backpropagation","domain":"ml","status":"published","href":"../error-backpropagation/","summary":"출력의 오차를 뒤로 전해 다층 퍼셉트론의 가운데 층까지 고치기","summary_en":"Pass the output's error backward to correct the middle layer of a multilayer perceptron too"},{"id":"neural-network-sleep","title":"신경망의 잠","title_en":"Sleep for neural networks","domain":"ml","status":"published","href":"../neural-network-sleep/","summary":"학습을 멈추고 잡음을 흘려 연결이 앞뒤 뉴런만 보고 바뀌게 하면, 잊은 옛 과제가 돌아오기도 한다","summary_en":"Stop training and run noise through the network so each connection changes by its two neurons alone, and a forgotten old task can come back"},{"id":"robot-types","title":"로봇의 종류","title_en":"Robot types","domain":"rob","status":"published","href":"../robot-types/","summary":"관절을 잇는 구조가 손끝의 자세를 정하고, 그 자세가 실험실에서 로봇의 쓰임을 정한다","summary_en":"How the joints are joined sets the hand's posture, and the posture sets what a robot does in the lab"},{"id":"hydraulic-pneumatic-microinjector","title":"마이크로인젝터","title_en":"Microinjectors","domain":"rob","status":"published","href":"../hydraulic-pneumatic-microinjector/","summary":"공기로 미는 공압식은 압력을, 기름으로 미는 유압식은 부피를 정한다","summary_en":"A pneumatic injector pushes with air and sets the pressure; a hydraulic one pushes with oil and sets the volume"},{"id":"kimi-k3-1-pro","title":"Kimi K3.1 Pro","title_en":"Kimi K3.1 Pro","domain":"llm","status":"published","href":"../kimi-k3-1-pro/","summary":"몸통은 그대로 두고 사후 학습으로 AA 지수를 44에서 55로 올리기","summary_en":"Raise the AA index from 44 to 55 with post-training, on the same base model"},{"id":"pretraining-posttraining-inference","title":"사전 학습·사후 학습·추론","title_en":"Pre-training, post-training, inference","domain":"llm","status":"published","href":"../pretraining-posttraining-inference/","summary":"사전 학습과 사후 학습은 가중치를 바꾸고, 추론은 가중치를 그대로 둔 채 맥락으로 답한다","summary_en":"Pre-training and post-training change the weights; inference leaves them as they are and answers from the context"},{"id":"llm-ssd-offloading","title":"LLM SSD 오프로딩","title_en":"LLM SSD offloading","domain":"llm","status":"published","href":"../llm-ssd-offloading/","summary":"매 토큰 읽는 본체만 메모리에 두고, 드물게 읽는 n-gram 표와 긴 대화의 KV 캐시는 SSD로 내리기","summary_en":"Keep only the body read on every token in memory, and move the rarely read n-gram table and long-conversation KV cache to the SSD"},{"id":"xray-ct-registration","title":"X선–CT 정합","title_en":"X-ray to CT registration","domain":"ct","status":"published","href":"../xray-ct-registration/","summary":"엑스레이 필름 한 장은 CT가 찍는 그림자의 한 방향이라서, CT에서 가상 필름을 계산해 필름에 맞출 수 있다","summary_en":"An X-ray film is one view of what a CT scan records, so a virtual film computed from the CT can be matched to it"},{"id":"format-keeps-data","title":"포맷과 데이터 복구","title_en":"Format and data recovery","domain":"st","status":"published","href":"../format-keeps-data/","summary":"포맷과 플래시가 지우는 것은 지도이고, 덮어쓰지 않은 본문은 그대로라서 되살릴 수 있다","summary_en":"Formatting and flashing erase the map, and the data that was not overwritten stays, so it can be recovered"},{"id":"wifi-frequency-bands","title":"와이파이 주파수 대역","title_en":"Wi-Fi frequency bands","domain":"wl","status":"published","href":"../wifi-frequency-bands/","summary":"높은 대역일수록 길이 넓어 빠르지만, 받는 신호가 약하고 콘크리트 벽에서 더 잃는다","summary_en":"Higher bands have wider channels and are faster, but the received signal is weaker and concrete walls take more of it"},{"id":"pixel-art-gaussian-splats","title":"픽셀 아트 가우시안 스플랫","title_en":"Pixel-art Gaussian splats","domain":"cg","status":"published","href":"../pixel-art-gaussian-splats/","summary":"3D 디자인하는 방법 중 하나다. 간단하고 구조적이라 AI가 다루기 용이하다","summary_en":"One way to design in 3D; simple and structured, so AI handles it easily"},{"id":"rust-compiler-ai-coding","title":"Rust 컴파일러와 AI 코딩","title_en":"The Rust compiler and AI coding","domain":"pl","status":"published","href":"../rust-compiler-ai-coding/","summary":"Rust 컴파일러는 AI가 놓친 실수를 실행 전에 막고, 고칠 곳을 적어 준다","summary_en":"The Rust compiler stops the mistakes AI misses before the code runs, and writes down what to fix"},{"id":"inner-outer-loop","title":"inner loop와 outer loop","title_en":"Inner loop and outer loop","domain":"se","status":"published","href":"../inner-outer-loop/","summary":"outer loop를 자동화해 폭증한 일은 견고한 inner loop, 그중에서도 Codebase가 받아 낸다","summary_en":"When an automated outer loop floods in work, a solid inner loop, above all the codebase, takes it in"},{"id":"fsd-v15-reality-view","title":"FSD v15 Reality View","title_en":"FSD v15 Reality View","domain":"ad","status":"published","href":"../fsd-v15-reality-view/","summary":"남은 연산에 1B 확산 헤드를 나란히 붙여, 운전을 깎지 않고 화면을 새로 얻었다","summary_en":"A 1B diffusion head on spare compute, set beside the driving path, adds a new view without taking from driving"},{"id":"protein-folding","title":"단백질 접힘","title_en":"Protein folding","domain":"prot","status":"published","href":"../protein-folding/","summary":"사슬은 물을 피해 스스로 접히고, 그 모양이 단백질이 하는 일을 정한다","summary_en":"A chain folds itself by hiding from water, and its shape decides what the protein does"}],"edges":[{"from":"iou-nms","to":"yolo-v1"},{"from":"iou-nms","to":"map"},{"from":"yolo-v1","to":"yolo-v2"},{"from":"yolo-v2","to":"yolo-v3"},{"from":"error-backpropagation","to":"pretraining-posttraining-inference"},{"from":"error-backpropagation","to":"neural-network-sleep"},{"from":"rust-compiler-ai-coding","to":"inner-outer-loop"},{"from":"pretraining-posttraining-inference","to":"llm-ssd-offloading"}]}</script>
+    <script>
+        // 지식 지도: 이 글이 어느 분야에서 어떤 글과 이어지는지(먼저 → 다음) 그린다.
+        // 데이터는 System/지식 지도.md의 JSON이고, 모든 페이지가 같은 사본을 가진다. 그래프는 눈으로 보는 용이고,
+        // 같은 내용이 아래 한 줄 글(.kmap-text)에 링크로 있어 키보드·화면 낭독기·스크립트 없는 크롤러도 읽는다.
+        (function () {
+            "use strict";
+            var nav = document.querySelector(".kmap");
+            var source = document.getElementById("knowledge-map");
+            if (!nav || !source) return;
+            var MAP = JSON.parse(source.textContent);
+            MAP.nodes.forEach(function (n) { n.title = n.title_en || n.title; n.summary = n.summary_en || n.summary; });
+            var svg = nav.querySelector(".kmap-graph");
+            var current = nav.getAttribute("data-current");
+            var NS = "http://www.w3.org/2000/svg";
+            var byId = {};
+            MAP.nodes.forEach(function (n) { byId[n.id] = n; });
+            var me = byId[current];
+            if (!me || !svg) return;
+            function el(tag, attrs, parent) {
+                var e = document.createElementNS(NS, tag);
+                Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+                if (parent) parent.appendChild(e);
+                return e;
+            }
+            function touches(e, id) { return e.from === id || e.to === id; }
+            // This page's field, plus any page directly linked to this one.
+            var shown = MAP.nodes.filter(function (n) {
+                return n.domain === me.domain || MAP.edges.some(function (e) { return touches(e, current) && touches(e, n.id); });
+            });
+            var ids = shown.map(function (n) { return n.id; });
+            var edges = MAP.edges.filter(function (e) { return ids.indexOf(e.from) >= 0 && ids.indexOf(e.to) >= 0; });
+            // Column = the longest chain of "read first" before a page.
+            var rank = {};
+            function rankOf(id, trail) {
+                if (rank[id] != null) return rank[id];
+                if (trail.indexOf(id) >= 0) return 0;
+                var r = 0;
+                edges.forEach(function (e) { if (e.to === id) r = Math.max(r, rankOf(e.from, trail.concat(id)) + 1); });
+                rank[id] = r;
+                return r;
+            }
+            ids.forEach(function (id) { rankOf(id, []); });
+            var depth = Math.max.apply(null, ids.map(function (id) { return rank[id]; })) + 1;
+            var layers = [];
+            for (var r = 0; r < depth; r++) layers.push(shown.filter(function (n) { return rank[n.id] === r; }));
+            // Within a column, follow the order of the pages they come from (fewer crossings).
+            for (var q = 1; q < depth; q++) {
+                layers[q].sort(function (a, b) {
+                    function at(n) {
+                        var from = edges.filter(function (e) { return e.to === n.id; }).map(function (e) { return layers[q - 1].indexOf(byId[e.from]); })
+                            .filter(function (i) { return i >= 0; });
+                        return from.length ? from.reduce(function (s, i) { return s + i; }, 0) / from.length : 0;
+                    }
+                    return at(a) - at(b);
+                });
+            }
+            function draw() {
+                while (svg.firstChild) svg.removeChild(svg.firstChild);
+                var W = Math.round(Math.max(260, svg.getBoundingClientRect().width || 600));
+                var vertical = W < 460;
+                var widest = Math.max.apply(null, layers.map(function (l) { return l.length; }));
+                // Narrow screens stack the columns as rows; the row with this page gets room for its "지금 이 글" label.
+                var hasMe = layers.map(function (l) { return l.indexOf(me) >= 0; });
+                var rowY = [], y = 20;
+                for (var r = 0; r < depth; r++) { rowY.push(y); y += 62 + (hasMe[r] ? 14 : 0); }
+                var H = vertical ? rowY[depth - 1] + 21 + (hasMe[depth - 1] ? 16 : 0) : Math.max(1, widest) * 48 + 20;
+                svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+                svg.style.height = H + "px";
+                svg.classList.add("ready");
+                var defs = el("defs", {}, svg);
+                ["", "on"].forEach(function (kind) {
+                    var m = el("marker", { id: "kmap-tip" + kind, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+                    el("path", { d: "M0,0 L10,5 L0,10 z", "class": "tip" + (kind ? " on" : "") }, m);
+                });
+                // Sizes: measure each label once.
+                var size = {};
+                shown.forEach(function (n) {
+                    var t = el("text", { x: 0, y: -100, "class": "node" }, svg);
+                    t.textContent = n.title;
+                    t.setAttribute("style", "font-size: 13px; font-weight: 700;");
+                    var w = t.getComputedTextLength ? t.getComputedTextLength() : n.title.length * 8;
+                    svg.removeChild(t);
+                    size[n.id] = { w: Math.max(66, w + (n.status === "planned" ? 100 : 28)), h: 30 };
+                });
+                var pos = {};
+                layers.forEach(function (layer, r) {
+                    layer.forEach(function (n, i) {
+                        pos[n.id] = vertical
+                            ? { x: W * (i + 0.5) / layer.length, y: rowY[r] }
+                            : { x: W * (r + 0.5) / depth, y: H * (i + 0.5) / layer.length - (n.id === current ? 6 : 0) };
+                    });
+                });
+                edges.forEach(function (e) {
+                    var a = pos[e.from], b = pos[e.to], sa = size[e.from], sb = size[e.to];
+                    var on = touches(e, current) ? " on" : "";
+                    var d;
+                    if (vertical) {
+                        var y1 = a.y + sa.h / 2 + (e.from === current ? 18 : 0), y2 = b.y - sb.h / 2 - 3, my = (y1 + y2) / 2;
+                        d = "M" + a.x + "," + y1 + " C" + a.x + "," + my + " " + b.x + "," + my + " " + b.x + "," + y2;
+                    } else {
+                        var x1 = a.x + sa.w / 2, x2 = b.x - sb.w / 2 - 3, mx = (x1 + x2) / 2;
+                        d = "M" + x1 + "," + a.y + " C" + mx + "," + a.y + " " + mx + "," + b.y + " " + x2 + "," + b.y;
+                    }
+                    el("path", { d: d, "class": "edge" + on, "marker-end": "url(#kmap-tip" + on.trim() + ")" }, svg);
+                });
+                shown.forEach(function (n) {
+                    var p = pos[n.id], s = size[n.id];
+                    var cls = "node" + (n.id === current ? " current" : "") + (n.status === "planned" ? " planned" : "");
+                    var link = n.id !== current && n.status !== "planned" && n.href;
+                    var g = link ? el("a", { href: n.href, "class": cls, tabindex: "-1" }, svg) : el("g", { "class": cls }, svg);
+                    el("title", {}, g).textContent = n.title + (n.status === "planned" ? " (coming soon)" : "") + ": " + n.summary;
+                    el("rect", { x: p.x - s.w / 2, y: p.y - s.h / 2, width: s.w, height: s.h, rx: s.h / 2 }, g);
+                    var t = el("text", { x: p.x, y: p.y + 4.5, "text-anchor": "middle" }, g);
+                    t.textContent = n.title;
+                    if (n.status === "planned") {
+                        var soon = el("tspan", { "class": "soon", dx: 6 }, t);
+                        soon.textContent = "coming soon";
+                    }
+                    if (n.id === current) el("text", { x: p.x, y: p.y + s.h / 2 + 12, "text-anchor": "middle", "class": "here" }, svg).textContent = "you are here";
+                });
+            }
+            draw();
+            if ("ResizeObserver" in window) {
+                var last = 0;
+                new ResizeObserver(function () {
+                    var w = Math.round(svg.getBoundingClientRect().width);
+                    if (w && w !== last) { last = w; draw(); }
+                }).observe(svg);
+            }
+        })();
+    </script>
+</body>
+</html>
