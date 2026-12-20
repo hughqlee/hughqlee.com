@@ -45,7 +45,6 @@ body { display: flex; align-items: center; justify-content: center; min-height: 
 .caption { grid-column: 1; grid-row: 3; margin: 14px 0 0 !important; font-size: 15px; }
 .bio { grid-column: 1; grid-row: 4; margin: 34px 0 0 !important; gap: 12px; }
 .statement { font-size: 38px; }
-.intro { font-size: 18px; }
 .kv-list { display: none; }
 .kv-list + .prompt-line { grid-column: 2; grid-row: 1; margin: 0 !important; }
 .routes-nav { grid-column: 2; grid-row: 2 / span 2; align-self: start; margin: 16px 0 0 !important; }

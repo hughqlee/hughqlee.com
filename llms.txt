@@ -1,6 +1,6 @@
 # Hugh Q Lee
 
-> Personal site of Hugh Q Lee, a Vision AI Product Engineer building computer vision and robotic automation systems for zebrafish lab workflows, and an AI engineer with a strong interest in personal branding, entrepreneurship, and company culture. The home page is a short profile that leads to each section: Projects holds selected work, Knowledge holds interactive explanations of concepts Hugh Q Lee has studied, each checked against its original source, and Maker holds the hardware and software tools he makes himself, with their files. The site is written in Korean, and every page has an English version translated from the Korean original: the home page at https://hughqlee.com/en/, the projects at https://hughqlee.com/projects/en/, the knowledge pages under https://hughqlee.com/knowledge/en/, and the maker pages under https://hughqlee.com/maker/en/.
+> Personal site of Hugh Q Lee, a Vision AI Product Engineer building computer vision and robotic automation systems for zebrafish lab workflows. The home page is a short profile that leads to each section: Projects holds selected work, Knowledge holds interactive explanations of concepts Hugh Q Lee has studied, each checked against its original source, and Maker holds the hardware and software tools he makes himself, with their files. The site is written in Korean, and every page has an English version translated from the Korean original: the home page at https://hughqlee.com/en/, the projects at https://hughqlee.com/projects/en/, the knowledge pages under https://hughqlee.com/knowledge/en/, and the maker pages under https://hughqlee.com/maker/en/.
 
 Every page also comes as markdown: add index.md to the page's address (for example https://hughqlee.com/knowledge/en/protein-folding/index.md), or request the page itself with the header Accept: text/markdown. HTML pages name their markdown version in a Link header (rel="alternate"; type="text/markdown"). The MCP servers' pages under /mcp/ are HTML only.
 
@@ -58,7 +58,7 @@ Each page starts with a small knowledge map of the pages it builds on and leads 
 
 ## Profile
 
-- [Home](https://hughqlee.com/en/): A short profile of Hugh Q Lee: an AI engineer with a strong interest in personal branding, entrepreneurship, and company culture, whose principle is "To see is something extraordinary." Name, role, and experience, and links to each section of the site. Korean original: [홈](https://hughqlee.com/).
+- [Home](https://hughqlee.com/en/): A short profile of Hugh Q Lee, whose principle is "To see is something extraordinary." Name, role, and experience, and links to each section of the site. Korean original: [홈](https://hughqlee.com/).
 
 ## Projects
 
