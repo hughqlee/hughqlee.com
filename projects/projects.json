@@ -1,0 +1,381 @@
+{
+ "note": "Source of /projects/ and every /projects/<id>/ page, in Korean (the original) and English. Edit this file, then run: python3 _scripts/build_projects.py",
+ "page": {
+  "ko": {
+   "description": "비전 AI 프로덕트 엔지니어 이현규(Hugh Q Lee)가 제브라피쉬 실험 자동화를 위해 만든 컴퓨터 비전·로보틱스 시스템: 독성 평가 자동화, 미세주사 자동화, 행동·섭식 분석, 로보틱 3D 이미징.",
+   "keywords": "Hugh Q Lee, 이현규, 프로젝트, 비전 AI, 프로덕트 엔지니어, 랩 자동화, 컴퓨터 비전, 로보틱스, 제브라피쉬, 평가 자동화, 현미경 자동화",
+   "ogDescription": "비전 AI, 로보틱스, 현미경 자동화, 제브라피쉬 평가 시스템에서 고른 작업.",
+   "ogImageAlt": "아스키아트로 쓴 hughqlee, “본다는 것은 특별한 일입니다.”, projects·knowledge·maker 안내가 담긴 Hugh Q Lee의 터미널 스타일 홈 화면.",
+   "lead": "제브라피쉬 이미징, 미세주사, 행동 분석, 현미경 자동화를 위해 만든 컴퓨터 비전·로보틱스 시스템입니다.",
+   "facts": "프로젝트 {count} · 논문 {papers} · Zefit 2021-현재",
+   "note": "운영 시스템은 대외비입니다. 이 페이지에는 발표된 논문과 공개해도 되는 자료만 담았습니다.",
+   "skip": "본문으로 건너뛰기",
+   "crumbsAria": "위치",
+   "listAria": "프로젝트",
+   "noImage": "공개 이미지 없음",
+   "status": "상태",
+   "field": "분야",
+   "stack": "핵심 스택",
+   "outcome": "결과",
+   "workflow": "워크플로",
+   "engineeringRole": "엔지니어링 역할",
+   "stackAll": "스택",
+   "evidence": "근거",
+   "public": "공개",
+   "proprietary": "대외비",
+   "back": "프로젝트 목록",
+   "imageCredit": "출처"
+  },
+  "en": {
+   "description": "Computer vision and robotics systems that Hugh Q Lee, a Vision AI Product Engineer, built for zebrafish lab automation: toxicity evaluation automation, microinjection, behavior and feeding analytics, and robotic 3D imaging.",
+   "keywords": "Hugh Q Lee, Projects, Vision AI, Product Engineer, Lab Automation, Computer Vision, Robotics, Zebrafish, Assay Automation, Microscopy",
+   "ogDescription": "Selected work in vision AI, robotics, microscopy automation, and zebrafish assay systems.",
+   "ogImageAlt": "Terminal-style home page of Hugh Q Lee: hughqlee in ASCII art, “To see is something extraordinary.”, and links to projects, knowledge, and maker.",
+   "lead": "Computer vision and robotics systems built for zebrafish imaging, microinjection, behavior analytics, and microscopy automation.",
+   "facts": "projects {count} · papers {papers} · Zefit 2021-present",
+   "note": "The production systems are proprietary; this page holds only the published paper and material cleared for release.",
+   "skip": "Skip to content",
+   "crumbsAria": "Breadcrumb",
+   "listAria": "Projects",
+   "noImage": "No public image",
+   "status": "Status",
+   "field": "Field",
+   "stack": "Core stack",
+   "outcome": "Outcome",
+   "workflow": "Workflow",
+   "engineeringRole": "Engineering role",
+   "stackAll": "Stack",
+   "evidence": "Evidence",
+   "public": "Public",
+   "proprietary": "Proprietary",
+   "back": "All projects",
+   "imageCredit": "Source"
+  }
+ },
+ "projects": [
+  {
+   "id": "microinjection-platform",
+   "status": "paper",
+   "href": "https://doi.org/10.1371/journal.pone.0333369",
+   "image": {
+    "src": "/images/microinjection-preview.webp",
+    "width": 1100,
+    "height": 617,
+    "credit": {
+     "text": "Lee et al. 2025, PLOS ONE",
+     "href": "https://doi.org/10.1371/journal.pone.0333369",
+     "license": "CC BY 4.0",
+     "licenseHref": "https://creativecommons.org/licenses/by/4.0/"
+    }
+   },
+   "ko": {
+    "statusLabel": "논문 공개",
+    "title": "미세주사 자동화 플랫폼",
+    "fullTitle": "비전 기반 제브라피쉬 수정란·치어 미세주사 자동화 플랫폼",
+    "category": "로보틱 미세주사",
+    "summary": "제브라피쉬 수정란과 치어 실험을 위해 시각 타겟팅, 스테이지 이동, 니들 구동, 시약 주입, 후속 분석을 연결한 미세주사 자동화 워크플로입니다.",
+    "stack": [
+     "컴퓨터 비전",
+     "모션 제어",
+     "미세주사",
+     "액추에이터 제어",
+     "형광 분석"
+    ],
+    "outcome": "정밀한 수정란·치어 주사 과정을 캘리브레이션, 타겟 계산, 니들 삽입, 시약 주입, 형광 지표 분석까지 포함한 시스템으로 정리했습니다.",
+    "workflow": [
+     "현미경 카메라, 스테이지 좌표계, 니들 프리셋 위치를 캘리브레이션합니다.",
+     "아가로스 플레이트를 순회하며 수정란 또는 치어를 감지하고 주사 지점을 계산합니다.",
+     "타겟으로 이동한 뒤 액추에이터로 니들을 삽입하고, 마이크로펌프로 시약을 주입한 뒤 니들을 후퇴시킵니다.",
+     "실험 출력을 기록하고, 후속 이미징이 있는 경우 형광 기반 지표를 계산합니다."
+    ],
+    "engineeringRole": [
+     "현미경-카메라 정렬, 니들 프리셋, XY/XYZ 스테이지 이동을 포함한 캘리브레이션 및 타겟팅 흐름을 구축했습니다.",
+     "니들 삽입 전 수정란 또는 치어 위치를 찾기 위한 경량 감지 모델을 구현했습니다.",
+     "주사 실행과 후속 형광 정량 소프트웨어를 연결해 이종이식(xenograft) 실험의 판독을 지원했습니다."
+    ],
+    "tags": [
+     "컴퓨터 비전",
+     "모션 제어",
+     "미세주사",
+     "액추에이터 제어",
+     "형광 분석"
+    ],
+    "hrefLabel": "관련 논문",
+    "evidenceNote": "선별된 논문은 공개되어 있으며, 추가 플랫폼 세부 사항은 대외비입니다.",
+    "artifactCaption": "논문 Fig 6 · A 표적 인식 → B 주사 위치로 이동 → C 심낭강 도달 → D 시약 주입",
+    "artifactAlt": "제브라피쉬 치어 현미경 사진 네 장: 주사 지점 표시, 니들 접근, 심낭강 안의 니들, 파란 시약 주입"
+   },
+   "en": {
+    "statusLabel": "paper published",
+    "title": "Microinjection Platform",
+    "fullTitle": "Vision-Guided Zebrafish Egg and Larva Microinjection Platform",
+    "category": "Robotic Microinjection",
+    "summary": "A family of automated injection workflows for zebrafish egg and larval assays, connecting visual targeting, stage motion, needle actuation, reagent delivery, and post-run analysis.",
+    "stack": [
+     "Computer Vision",
+     "Motion Control",
+     "Microinjection",
+     "Actuator Control",
+     "Fluorescence Analysis"
+    ],
+    "outcome": "Systemized delicate egg and larva injection workflows into calibrated targeting, needle insertion, reagent delivery, and downstream fluorescence analysis.",
+    "workflow": [
+     "Calibrate microscope camera, stage coordinate system, and needle preset positions.",
+     "Traverse agarose plates, detect eggs or larvae, and calculate injection targets.",
+     "Move to target, insert needle with actuator control, inject reagent with micro-pump, and retract needle.",
+     "Record assay outputs and compute fluorescence-derived indicators when post-run imaging is available."
+    ],
+    "engineeringRole": [
+     "Built calibration and targeting flows for microscope-camera alignment, preset needle positions, and XY/XYZ stage movement.",
+     "Implemented lightweight detection models for egg or larva localization before actuator-driven needle insertion.",
+     "Connected injection execution with downstream fluorescence quantification software for xenograft-style assay readouts."
+    ],
+    "tags": [
+     "Computer Vision",
+     "Motion Control",
+     "Microinjection",
+     "Actuator Control",
+     "Fluorescence Analysis"
+    ],
+    "hrefLabel": "Related Publication",
+    "evidenceNote": "A selected publication is public; additional platform details are proprietary.",
+    "artifactCaption": "Paper Fig 6 · A target identified → B move to the injection position → C reach the pericardial space → D reagent injected",
+    "artifactAlt": "Four micrographs of a zebrafish larva: the injection point marked, the needle approaching, the needle inside the pericardial space, and blue reagent injected"
+   }
+  },
+  {
+   "id": "toxicity-evaluation-automation",
+   "status": "completed",
+   "image": {
+    "src": "/images/zeFET.webp",
+    "width": 1100,
+    "height": 734
+   },
+   "ko": {
+    "statusLabel": "완료",
+    "title": "독성 평가 자동화",
+    "fullTitle": "제브라피쉬 치어 독성 평가 자동화 플랫폼",
+    "category": "평가 자동화",
+    "summary": "96웰 독성 평가를 위해 플레이트 순회, 오토포커스, 치어 감지, 상태 분류, 결과 기록을 하나의 현미경 자동화 워크플로로 연결했습니다.",
+    "stack": [
+     "컴퓨터 비전",
+     "현미경 자동화",
+     "XY/Z 스테이지",
+     "96웰 플레이트",
+     "경량 ML"
+    ],
+    "outcome": "수동 독성 평가 과정을 이미지 획득, AI 분류, 구조화된 결과 기록이 가능한 반복 실행 루프로 전환했습니다.",
+    "workflow": [
+     "XY 스테이지로 96웰 플레이트를 순회합니다.",
+     "각 웰에서 Z 스테이지 기반 오토포커스를 수행합니다.",
+     "1x 영상에서 경량 신경망으로 제브라피쉬 치어를 감지합니다.",
+     "감지 지점으로 이동해 4x 세부 영상을 획득하고, 상태를 분류한 뒤 원본 이미지와 평가 결과를 기록합니다."
+    ],
+    "engineeringRole": [
+     "스테이지 이동, 오토포커스, 감지, 확대 촬영, 평가 기록을 포함한 현미경 제어 워크플로를 구성했습니다.",
+     "제한된 이미징 환경에서 동작하는 치어 감지 및 상태 분류용 경량 신경망 로직을 설계했습니다.",
+     "하드웨어 이동, AI 추론, 데이터 기록을 하나의 실험 실행 흐름으로 통합했습니다."
+    ],
+    "tags": [
+     "컴퓨터 비전",
+     "현미경 자동화",
+     "96웰 플레이트",
+     "경량 ML",
+     "독성 평가"
+    ],
+    "evidenceNote": "운영 시스템은 대외비이므로 공개 자료와 세부 수치는 생략했습니다.",
+    "artifactCaption": "목업 · 장비 구성과 검사 흐름",
+    "artifactAlt": "전동 스테이지를 단 현미경과 모니터로 구성된 검사 장비 목업, 네 방향 도면, 검사 흐름도"
+   },
+   "en": {
+    "statusLabel": "completed",
+    "title": "Toxicity Evaluation Automation",
+    "fullTitle": "Automated Zebrafish Larva Toxicity Evaluation Platform",
+    "category": "Assay Automation",
+    "summary": "A microscope automation workflow for 96-well toxicity evaluation, combining plate navigation, autofocus, larva detection, condition classification, and result logging.",
+    "stack": [
+     "Computer Vision",
+     "Microscope Automation",
+     "XY/Z Stage",
+     "96-well Plate",
+     "Lightweight ML"
+    ],
+    "outcome": "Converted manual toxicity inspection into a repeatable run loop with image capture, AI classification, and structured result records.",
+    "workflow": [
+     "Traverse a 96-well plate with XY stage control.",
+     "Autofocus each well with Z stage control.",
+     "Detect zebrafish larvae from 1x images using a lightweight neural network.",
+     "Move to the detected point, acquire detailed 4x imagery, classify condition, and log raw images with evaluation results."
+    ],
+    "engineeringRole": [
+     "Customized the microscope control workflow around stage movement, autofocus, detection, zoomed capture, and assay logging.",
+     "Designed lightweight neural network logic for larva detection and condition classification under constrained imaging hardware.",
+     "Integrated hardware movement, AI inference, and data recording into one operator-facing execution flow."
+    ],
+    "tags": [
+     "Computer Vision",
+     "Microscope Automation",
+     "96-well Plate",
+     "Lightweight ML",
+     "Toxicology"
+    ],
+    "evidenceNote": "Public assets and detailed metrics are omitted because the production system is proprietary.",
+    "artifactCaption": "Mockup · hardware layout and inspection flow",
+    "artifactAlt": "Mockup of the inspection setup, a microscope with motorized stages and a monitor, with four orthographic views and the inspection flow"
+   }
+  },
+  {
+   "id": "behavior-feeding-analytics",
+   "status": "completed",
+   "ko": {
+    "statusLabel": "완료",
+    "title": "행동·섭식 분석",
+    "fullTitle": "제브라피쉬 치어 행동 추적 및 FL/IR 섭식 분석 시스템",
+    "category": "영상 분석",
+    "summary": "웰플레이트 기반 실험 영상을 궤적, 행동 지표, 형광 기반 섭식·소화 지표로 변환하는 분석 시스템입니다.",
+    "stack": [
+     "YOLO",
+     "다중 객체 추적",
+     "행동 지표",
+     "FL/IR 이미징",
+     "웰플레이트"
+    ],
+    "outcome": "녹화 실험을 연결된 궤적, 회피·불안 관련 지표, 속도 기반 행동 이벤트, 형광 섭식 신호로 변환했습니다.",
+    "workflow": [
+     "녹화된 웰플레이트 영상에 YOLO 기반 추론을 수행합니다.",
+     "프레임 간 감지 지점을 연결해 웰 단위 추적을 완성합니다.",
+     "좌표 기반으로 레드볼 회피, 가장자리 배회 등 영역 지표를 추출합니다.",
+     "속도 기반 bout, burst 같은 행동 이벤트를 추출하고, 형광 신호를 이용한 섭식·소화 분석으로 확장합니다."
+    ],
+    "engineeringRole": [
+     "웰플레이트 제약과 프레임 간 연결을 고려한 객체 감지 기반 추적 로직을 설계했습니다.",
+     "좌표, 영역, 속도 신호에서 실험 지표를 추출하는 분석 로직을 구현했습니다.",
+     "형광 현미경 원리를 매크로 이미징 영역으로 확장해 장 내 섭식·소화 추적에 적용했습니다."
+    ],
+    "tags": [
+     "YOLO",
+     "다중 객체 추적",
+     "행동 지표",
+     "FL/IR 이미징",
+     "웰플레이트"
+    ],
+    "evidenceNote": "운영 시스템은 대외비이므로 공개 자료와 세부 수치는 생략했습니다."
+   },
+   "en": {
+    "statusLabel": "completed",
+    "title": "Behavior & Feeding Analytics",
+    "fullTitle": "Zebrafish Larva Behavior Tracking and FL/IR Feeding Analytics",
+    "category": "Video Analytics",
+    "summary": "An analysis system that turns recorded well-plate experiments into trajectories, behavior metrics, and fluorescence-based feeding and digestion readouts.",
+    "stack": [
+     "YOLO",
+     "Multi-object Tracking",
+     "Behavior Metrics",
+     "FL/IR Imaging",
+     "Well Plate"
+    ],
+    "outcome": "Transformed recorded experiments into linked trajectories, avoidance and anxiety indicators, speed-derived events, and fluorescence ingestion signals.",
+    "workflow": [
+     "Run YOLO-based inference over recorded well-plate videos.",
+     "Link detections frame-to-frame into well-aware tracks.",
+     "Extract region metrics such as red-ball avoidance and edge preference.",
+     "Extract speed-based behavior events such as bout and burst movement, then extend analysis to fluorescence feeding and digestion signals."
+    ],
+    "engineeringRole": [
+     "Designed object-detection-driven tracking logic around well-plate constraints and frame-to-frame association.",
+     "Implemented metric extraction from coordinates, regions, and velocity signals.",
+     "Expanded fluorescence microscopy principles into macro-scale ingestion and digestion tracking."
+    ],
+    "tags": [
+     "YOLO",
+     "Multi-object Tracking",
+     "Behavior Metrics",
+     "FL/IR Imaging",
+     "Well Plate"
+    ],
+    "evidenceNote": "Public assets and detailed metrics are omitted because the production system is proprietary."
+   }
+  },
+  {
+   "id": "robotic-3d-imaging",
+   "status": "in-progress",
+   "image": {
+    "src": "/images/robotic_3d_imaging.webp",
+    "width": 1100,
+    "height": 734
+   },
+   "ko": {
+    "statusLabel": "진행 중",
+    "title": "로보틱 3D 이미징",
+    "fullTitle": "로봇암·미세유체 기반 제브라피쉬 3D 이미징 플랫폼",
+    "category": "로보틱 이미징",
+    "summary": "로봇암 핸들링, 시각 정렬, 미세유체 샘플 이송, 회전 캐필러리 이미징, 3D 형광 볼륨 분석을 결합한 스케일업 자동화 플랫폼입니다.",
+    "stack": [
+     "로봇암",
+     "미세유체",
+     "3D 이미징",
+     "시린지펌프",
+     "형광 볼륨"
+    ],
+    "outcome": "로봇암 샘플 핸들링, 미세유체 이송, 캐필러리 회전 촬영, 이미지 기반 3D 형광 볼륨 지표를 하나의 흐름으로 연결했습니다.",
+    "workflow": [
+     "카메라와 피펫팅이 결합된 로봇암 EoAT로 높은 Z축 위치에서 웰플레이트를 스캔합니다.",
+     "웰에 접근한 뒤 YOLO 계열 추론으로 치어를 감지하고 피펫 경로와 정렬합니다.",
+     "시린지펌프 제어로 치어를 흡입하고 피펫 튜브를 통해 캐필러리로 샘플을 이송합니다.",
+     "캐필러리를 회전시키며 명시야·형광 영상을 촬영하고 3D 형광 볼륨 지표를 계산한 뒤 다음 웰로 이동합니다."
+    ],
+    "engineeringRole": [
+     "스캔, 접근, 감지, 정렬, 흡입, 이미징, 배출까지 이어지는 로봇암 EoAT 워크플로를 설계했습니다.",
+     "시린지펌프 흡입, 캐필러리 이송, 회전 이미징, 역방향 배출을 통합했습니다.",
+     "촬영 시퀀스에서 형광 볼륨 지표를 재구성하는 분석 소프트웨어를 개발했습니다."
+    ],
+    "tags": [
+     "로봇암",
+     "미세유체",
+     "3D 이미징",
+     "시린지펌프",
+     "형광 볼륨"
+    ],
+    "evidenceNote": "스케일업 시스템은 대외비이므로 공개 자료와 세부 수치는 생략했습니다.",
+    "artifactCaption": "개념도 · 로봇암 스테이션, 자동 검사 흐름, 비전 UI 예시",
+    "artifactAlt": "6축 로봇암이 든 캐비닛형 장비 렌더와 시료 핸들링·이미지 획득 예시, 자동 검사 흐름, 비전 UI 화면"
+   },
+   "en": {
+    "statusLabel": "in progress",
+    "title": "Robotic 3D Imaging",
+    "fullTitle": "Robot-Arm Microfluidic Zebrafish 3D Imaging Platform",
+    "category": "Robotic Imaging",
+    "summary": "A scale-up automation platform that combines robot-arm handling, visual alignment, microfluidic transfer, rotational capillary imaging, and volumetric fluorescence analysis.",
+    "stack": [
+     "Robot Arm",
+     "Microfluidics",
+     "3D Imaging",
+     "Syringe Pump",
+     "Fluorescence Volume"
+    ],
+    "outcome": "Combined robot-arm sample handling, microfluidic transport, capillary rotation, and image-derived 3D fluorescence volume indicators.",
+    "workflow": [
+     "Scan well plates from a high Z position using a camera-equipped robot-arm EoAT.",
+     "Approach wells, detect larvae with YOLO-style inference, and align larvae with the pipetting path.",
+     "Aspirate larvae with syringe-pump control and transport samples through a pipette tube into a capillary.",
+     "Rotate the capillary for bright-field and fluorescence capture, compute 3D fluorescence volume indicators, and release the larva before moving to the next well."
+    ],
+    "engineeringRole": [
+     "Designed the robot-arm EoAT workflow for scan, approach, detection, alignment, aspiration, imaging, and release.",
+     "Integrated syringe-pump aspiration, capillary transfer, rotational imaging, and reverse-flow sample handling.",
+     "Built analysis software to reconstruct fluorescence volume indicators from captured image sequences."
+    ],
+    "tags": [
+     "Robot Arm",
+     "Microfluidics",
+     "3D Imaging",
+     "Syringe Pump",
+     "Fluorescence Volume"
+    ],
+    "evidenceNote": "Public assets and detailed metrics are omitted because the scale-up system is proprietary.",
+    "artifactCaption": "Concept diagram · robot-arm station, inspection flow, and an example vision UI",
+    "artifactAlt": "Render of a cabinet station with a six-axis robot arm, with sample handling and imaging examples, the automated inspection flow, and the vision UI"
+   }
+  }
+ ]
+}

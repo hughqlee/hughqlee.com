@@ -18,18 +18,67 @@
         <priority>1.0</priority>
     </url>
 
-    <!-- Projects: Korean at /projects/ (the original), English at /projects/en/ (generated from it by _scripts/build_en.py). -->
+    <!-- Projects: the list and one page per project, Korean at /projects/ and English at /projects/en/,
+         written by _scripts/build_projects.py from projects/projects.json. -->
     <url>
         <loc>https://hughqlee.com/projects/</loc>
-        <lastmod>2026-10-19</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>https://hughqlee.com/projects/en/</loc>
-        <lastmod>2026-10-19</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/microinjection-platform/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/toxicity-evaluation-automation/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/behavior-feeding-analytics/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/robotic-3d-imaging/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/en/microinjection-platform/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/en/toxicity-evaluation-automation/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/en/behavior-feeding-analytics/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://hughqlee.com/projects/en/robotic-3d-imaging/</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
     </url>
 
     <!-- folio.html is intentionally omitted: it is marked noindex. -->

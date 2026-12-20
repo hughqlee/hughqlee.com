@@ -59,7 +59,8 @@
           "sameAs": [
             "https://github.com/hughqlee",
             "https://www.linkedin.com/in/hughqlee/",
-            "https://x.com/hughqlee/"
+            "https://x.com/hughqlee/",
+            "https://www.youtube.com/@hughqlee"
           ]
         },
         {
@@ -79,11 +80,11 @@
     <meta name="theme-color" content="#050607" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
     <script>
-        // Run reports used to open on this page as /en/#<project-id>. They moved to /projects/en/ with the
-        // project list, so old links go there before anything is drawn.
+        // Run reports used to open on this page as /en/#<project-id>. Each project now has its own page,
+        // /projects/en/<project-id>/, so old links go there before anything is drawn.
         if (["toxicity-evaluation-automation", "microinjection-platform", "behavior-feeding-analytics", "robotic-3d-imaging"]
             .indexOf(location.hash.slice(1)) !== -1) {
-            location.replace("/projects/en/" + location.hash);
+            location.replace("/projects/en/" + location.hash.slice(1) + "/");
         }
 
         // Resolve the theme before first paint so a stored/system light theme never flashes dark.
@@ -679,6 +680,7 @@
                         <a href="https://github.com/hughqlee" target="_blank" rel="noreferrer">github</a>
                         <a href="https://www.linkedin.com/in/hughqlee/" target="_blank" rel="noreferrer">linkedin</a>
                         <a href="https://x.com/hughqlee/" target="_blank" rel="noreferrer">x</a>
+                        <a href="https://www.youtube.com/@hughqlee" target="_blank" rel="noreferrer">youtube</a>
                     </nav>
                     <a class="language-toggle" href="/" hreflang="ko" aria-label="Switch language to Korean">
                         <span class="lang-option is-active">EN</span>

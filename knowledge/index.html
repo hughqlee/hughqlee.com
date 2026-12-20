@@ -355,6 +355,53 @@
         .pages p { margin: 0; color: var(--muted); }
         .pages .meta { margin: 0 0 6px; color: var(--faint); font-family: var(--mono); font-size: 13px; }
 
+        /* Filter: a search box and one chip per field. Hidden until the script below runs. */
+        [hidden] { display: none !important; }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            border: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .filters { display: grid; gap: 12px; margin: 0 0 20px; }
+        .filter-q {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+            font: inherit;
+            font-size: 16px;
+        }
+        .filter-q::placeholder { color: var(--faint); }
+        .filter-q:hover { border-color: var(--line-strong); }
+        .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .filter-row button {
+            min-height: 36px;
+            padding: 4px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted);
+            font: inherit;
+            font-family: var(--mono);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .filter-row button:hover { border-color: var(--line-strong); color: var(--text); }
+        .filter-row button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+        .filter-row .n { margin-left: 6px; color: var(--faint); }
+        .filter-count { margin: 0; color: var(--faint); font-family: var(--mono); font-size: 13px; }
+        .filter-empty { margin: 0; padding: 12px 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); }
+
         footer {
             margin-top: 48px;
             padding: 24px 0 48px;
@@ -384,6 +431,13 @@
             <h1 id="page-title">Knowledge</h1>
             <p class="lead">공부한 개념을 직접 조작해 보며 이해하도록 만든 페이지 모음이다.</p>
         </section>
+
+        <div id="filters" class="filters" hidden data-all="전체" data-count="{shown}개 / 전체 {total}개">
+            <label class="visually-hidden" for="filter-q">제목과 설명에서 찾기</label>
+            <input id="filter-q" class="filter-q" type="search" placeholder="제목과 설명에서 찾기" autocomplete="off" spellcheck="false">
+            <div id="filter-fields" class="filter-row" role="group" aria-label="분야"></div>
+            <p id="filter-count" class="filter-count" aria-live="polite"></p>
+        </div>
 
         <ol class="pages" aria-label="지식 페이지">
             <li>
@@ -534,6 +588,7 @@
                 </article>
             </li>
         </ol>
+        <p id="filter-empty" class="filter-empty" hidden>찾는 글이 없다. 검색어를 지우거나 다른 분야를 고르면 된다.</p>
     </main>
 
     <footer class="wrap">
@@ -561,6 +616,78 @@
                 label();
             });
             label();
+        })();
+
+        // Filter: a search box and one chip per field, the field taken from each card's meta line
+        // ("date · field"). Without JavaScript the filter stays hidden and every page shows. Its words
+        // are in the markup (data-all, data-count), so the English build translates the HTML only.
+        (function () {
+            var filters = document.getElementById("filters");
+            if (!filters) {
+                return;
+            }
+            var input = document.getElementById("filter-q");
+            var row = document.getElementById("filter-fields");
+            var count = document.getElementById("filter-count");
+            var empty = document.getElementById("filter-empty");
+            var items = Array.prototype.map.call(document.querySelectorAll(".pages > li"), function (li) {
+                var meta = li.querySelector(".meta").textContent.split(" · ");
+                return { li: li, field: meta[meta.length - 1].trim(), text: li.textContent.toLowerCase() };
+            });
+            var fields = [];
+            items.forEach(function (item) {
+                var known = fields.filter(function (entry) { return entry.name === item.field; })[0];
+                if (known) {
+                    known.n += 1;
+                } else {
+                    fields.push({ name: item.field, n: 1 });
+                }
+            });
+            fields.sort(function (a, b) { return b.n - a.n; });  // most pages first; ties keep list order
+            var field = "";
+            function addChip(name, label, n) {
+                var button = document.createElement("button");
+                var number = document.createElement("span");
+                button.type = "button";
+                button.dataset.field = name;
+                button.appendChild(document.createTextNode(label + " "));
+                number.className = "n";
+                number.textContent = n;
+                button.appendChild(number);
+                row.appendChild(button);
+            }
+            addChip("", filters.dataset.all, items.length);
+            fields.forEach(function (entry) {
+                addChip(entry.name, entry.name, entry.n);
+            });
+            function apply() {
+                var query = input.value.trim().toLowerCase();
+                var shown = 0;
+                items.forEach(function (item) {
+                    var visible = (!field || item.field === field) && (!query || item.text.indexOf(query) !== -1);
+                    item.li.hidden = !visible;
+                    if (visible) {
+                        shown += 1;
+                    }
+                });
+                row.querySelectorAll("button").forEach(function (button) {
+                    button.setAttribute("aria-pressed", String(button.dataset.field === field));
+                });
+                count.textContent = filters.dataset.count.replace("{shown}", shown).replace("{total}", items.length);
+                empty.hidden = shown !== 0;
+            }
+            row.addEventListener("click", function (event) {
+                var button = event.target.closest("button");
+                if (!button) {
+                    return;
+                }
+                // Pressing the field that is on again goes back to every field.
+                field = button.dataset.field === field ? "" : button.dataset.field;
+                apply();
+            });
+            input.addEventListener("input", apply);
+            filters.hidden = false;
+            apply();
         })();
     </script>
 </body>
